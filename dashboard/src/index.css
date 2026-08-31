@@ -1,0 +1,9 @@
+html {
+  scrollbar-gutter: stable;
+}
+
+.profile-dropdown .dropdown-item:hover,
+.profile-dropdown .dropdown-item:focus {
+  background-color: #cacaca;
+  color: #101112;
+}
