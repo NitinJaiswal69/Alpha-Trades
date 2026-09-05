@@ -2,40 +2,41 @@ import { Outlet } from "react-router-dom";
 
 import TopBar from "../../components/TopBar";
 import WatchList from "../../components/WatchList";
+import { GeneralContextProvider } from "../../components/GeneralContext";
 
 const DashboardLayout = () => {
   return (
-    <div className="min-vh-100 bg-white">
+    <GeneralContextProvider>
+      <div className="min-vh-100 bg-white">
 
-      <TopBar />
+        <TopBar />
 
-      <div className="d-flex">
+        <div className="d-flex">
 
-        {/* WatchList */}
-        <aside
-          className="border-end bg-white flex-shrink-0"
-          style={{
-            width: "28%",
-            minHeight: "calc(100vh - 70px)",
-          }}
-        >
-          <WatchList />
-        </aside>
+          <aside
+            className="border-end bg-white flex-shrink-0"
+            style={{
+              width: "28%",
+              minHeight: "calc(100vh - 70px)",
+            }}
+          >
+            <WatchList />
+          </aside>
 
-        {/* Main content */}
-        <main
-          className="flex-grow-1"
-          style={{
-            minHeight: "calc(100vh - 70px)",
-            padding: "30px 80px",
-          }}
-        >
-          <Outlet />
-        </main>
+          <main
+            className="flex-grow-1"
+            style={{
+              minHeight: "calc(100vh - 70px)",
+              padding: "30px 80px",
+            }}
+          >
+            <Outlet />
+          </main>
+
+        </div>
 
       </div>
-
-    </div>
+    </GeneralContextProvider>
   );
 };
 

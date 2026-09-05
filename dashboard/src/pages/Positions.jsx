@@ -1,9 +1,22 @@
-import { positions } from "../../data/data";
+import {useEffect, useState} from "react";
+import axios from "axios";
+// import { positions } from "../../data/data";
 const Positions = () => {
+  const [allPositions, setAllPositions] = useState([]);
+  useEffect(() => {
+    axios.get("http://localhost:3002/positions/allPositions")
+    .then((response) => {
+      setAllPositions(response.data);
+    })
+    .catch((error) => {
+      console.error("Error fetching positions:", error);
+    });
+  }, [])
+
   return (
     <div className="container-fluid">
       <div className="mb-4">
-        <h3 className="fw-normal mb-1">Positions ({positions.length})</h3>
+        <h3 className="fw-normal mb-1">Positions ({allPositions.length})</h3>
         <p className="text-secondary mb-0">Your open trading positions</p>
       </div>
       <div
@@ -22,7 +35,7 @@ const Positions = () => {
           </thead>
 
           <tbody>
-            {positions.map((position, index) => {
+            {allPositions.map((position, index) => {
               const pnl = (position.price - position.avg) * position.qty;
               const pnlClass = pnl >= 0 ? "text-success" : "text-danger";
               const dayClass = position.isLoss ? "text-danger" : "text-success";

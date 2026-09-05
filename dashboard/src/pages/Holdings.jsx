@@ -1,30 +1,90 @@
-
-import { holdings } from "../../data/data";
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 const Holdings = () => {
-  // Total Investment
-  const totalInvestment = holdings.reduce(
-    (total, stock) => total + stock.avg * stock.qty,
+  const [allHoldings, setAllHoldings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:3002/holdings/allHoldings")
+      .then((response) => {
+        console.log("Holdings from backend:", response.data);
+        setAllHoldings(Array.isArray(response.data) ? response.data : []);
+      })
+      .catch((error) => {
+        console.error("Error fetching holdings:", error);
+        setError("Unable to load holdings.");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  // =========================
+  // TOTAL INVESTMENT
+  // =========================
+  const totalInvestment = allHoldings.reduce(
+    (total, stock) =>
+      total +
+      Number(stock.avg || 0) * Number(stock.qty || 0),
     0
   );
 
-  // Current Value
-  const currentValue = holdings.reduce(
-    (total, stock) => total + stock.price * stock.qty,
+  // =========================
+  // CURRENT VALUE
+  // =========================
+  const currentValue = allHoldings.reduce(
+    (total, stock) =>
+      total +
+      Number(stock.price || 0) * Number(stock.qty || 0),
     0
   );
 
-  // Total P&L
+  // =========================
+  // TOTAL P&L
+  // =========================
   const totalPnL = currentValue - totalInvestment;
 
-  // P&L Percentage
+  // =========================
+  // P&L PERCENTAGE
+  // =========================
   const pnlPercentage =
     totalInvestment > 0
       ? (totalPnL / totalInvestment) * 100
       : 0;
 
   const pnlClass =
-    totalPnL >= 0 ? "text-success" : "text-danger";
+    totalPnL >= 0
+      ? "text-success"
+      : "text-danger";
+
+  // =========================
+  // LOADING
+  // =========================
+  if (loading) {
+    return (
+      <div className="container-fluid">
+        <p className="text-secondary">
+          Loading holdings...
+        </p>
+      </div>
+    );
+  }
+
+  // =========================
+  // ERROR
+  // =========================
+  if (error) {
+    return (
+      <div className="container-fluid">
+        <div className="alert alert-danger">
+          {error}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container-fluid">
@@ -32,7 +92,7 @@ const Holdings = () => {
       {/* Header */}
       <div className="mb-4">
         <h3 className="fw-normal mb-1">
-          Holdings ({holdings.length})
+          Holdings ({allHoldings.length})
         </h3>
 
         <p className="text-secondary mb-0">
@@ -74,64 +134,74 @@ const Holdings = () => {
 
           {/* Table Body */}
           <tbody>
-            {holdings.map((stock, index) => {
-              const investment =
-                stock.avg * stock.qty;
+            {allHoldings.length === 0 ? (
+              <tr>
+                <td
+                  colSpan="8"
+                  className="text-center text-secondary py-5"
+                >
+                  No holdings available
+                </td>
+              </tr>
+            ) : (
+              allHoldings.map((stock) => {
+                const qty = Number(stock.qty || 0);
+                const avg = Number(stock.avg || 0);
+                const price = Number(stock.price || 0);
 
-              const currValue =
-                stock.price * stock.qty;
+                const investment = avg * qty;
+                const currValue = price * qty;
+                const pnl = currValue - investment;
 
-              const pnl =
-                currValue - investment;
+                const profitClass =
+                  pnl >= 0
+                    ? "text-success"
+                    : "text-danger";
 
-              const profitClass =
-                pnl >= 0
-                  ? "text-success"
-                  : "text-danger";
+                const dayClass =
+                  stock.isLoss
+                    ? "text-danger"
+                    : "text-success";
 
-              const dayClass =
-                stock.isLoss
-                  ? "text-danger"
-                  : "text-success";
+                return (
+                  <tr key={stock._id}>
 
-              return (
-                <tr key={index}>
+                    <td className="fw-medium">
+                      {stock.name}
+                    </td>
 
-                  <td className="fw-medium">
-                    {stock.name}
-                  </td>
+                    <td>
+                      {qty}
+                    </td>
 
-                  <td>
-                    {stock.qty}
-                  </td>
+                    <td>
+                      ₹{avg.toFixed(2)}
+                    </td>
 
-                  <td>
-                    ₹{stock.avg.toFixed(2)}
-                  </td>
+                    <td>
+                      ₹{price.toFixed(2)}
+                    </td>
 
-                  <td>
-                    ₹{stock.price.toFixed(2)}
-                  </td>
+                    <td>
+                      ₹{currValue.toFixed(2)}
+                    </td>
 
-                  <td>
-                    ₹{currValue.toFixed(2)}
-                  </td>
+                    <td className={profitClass}>
+                      ₹{pnl.toFixed(2)}
+                    </td>
 
-                  <td className={profitClass}>
-                    ₹{pnl.toFixed(2)}
-                  </td>
+                    <td className={profitClass}>
+                      {stock.net || "0%"}
+                    </td>
 
-                  <td className={profitClass}>
-                    {stock.net}
-                  </td>
+                    <td className={dayClass}>
+                      {stock.day || "0%"}
+                    </td>
 
-                  <td className={dayClass}>
-                    {stock.day}
-                  </td>
-
-                </tr>
-              );
-            })}
+                  </tr>
+                );
+              })
+            )}
           </tbody>
 
         </table>
@@ -200,4 +270,3 @@ const Holdings = () => {
 };
 
 export default Holdings;
-

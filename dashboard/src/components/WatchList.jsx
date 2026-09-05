@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { watchlist } from "../../data/data";
+
+import GeneralContext from "./GeneralContext";
 
 import {
   BarChartOutlined,
@@ -15,7 +17,6 @@ const WatchList = () => {
   return (
     <div className="bg-white">
 
-      {/* Search */}
       <div className="p-2 border-bottom">
         <div className="d-flex align-items-center">
 
@@ -32,7 +33,6 @@ const WatchList = () => {
         </div>
       </div>
 
-      {/* Stock List */}
       <ul className="list-group list-group-flush">
 
         {watchlist.map((stock, index) => (
@@ -47,7 +47,6 @@ const WatchList = () => {
     </div>
   );
 };
-
 
 const WatchListItem = ({ stock }) => {
 
@@ -69,10 +68,8 @@ const WatchListItem = ({ stock }) => {
       onMouseLeave={handleMouseLeave}
     >
 
-      {/* Normal Stock Information */}
       <div className="d-flex align-items-center justify-content-between">
 
-        {/* Stock Name */}
         <p
           className={`mb-0 small ${
             stock.isDown
@@ -83,7 +80,6 @@ const WatchListItem = ({ stock }) => {
           {stock.name}
         </p>
 
-        {/* Stock Information */}
         <div
           className={`d-flex align-items-center gap-1 ${
             showWatchListAction ? "invisible" : ""
@@ -112,8 +108,6 @@ const WatchListItem = ({ stock }) => {
 
       </div>
 
-
-      {/* Hover Actions */}
       {showWatchListAction && (
         <WatchListAction uid={stock.name} />
       )}
@@ -122,15 +116,16 @@ const WatchListItem = ({ stock }) => {
   );
 };
 
-
 const WatchListAction = ({ uid }) => {
 
-  return (
-    <div
-      className="position-absolute top-50 end-0 translate-middle-y me-2 d-flex align-items-center gap-1"
-    >
+  const {
+    openBuyWindow,
+    openSellWindow,
+  } = useContext(GeneralContext);
 
-      {/* Buy */}
+  return (
+    <div className="position-absolute top-50 end-0 translate-middle-y me-2 d-flex align-items-center gap-1">
+
       <Tooltip
         title="Buy (B)"
         placement="top"
@@ -138,14 +133,17 @@ const WatchListAction = ({ uid }) => {
         TransitionComponent={Grow}
       >
         <button
+          type="button"
           className="btn btn-sm btn-primary px-3"
+          onClick={(e) => {
+            e.stopPropagation();
+            openBuyWindow(uid);
+          }}
         >
           Buy
         </button>
       </Tooltip>
 
-
-      {/* Sell */}
       <Tooltip
         title="Sell (S)"
         placement="top"
@@ -153,14 +151,17 @@ const WatchListAction = ({ uid }) => {
         TransitionComponent={Grow}
       >
         <button
+          type="button"
           className="btn btn-sm btn-danger px-3"
+          onClick={(e) => {
+            e.stopPropagation();
+            openSellWindow(uid);
+          }}
         >
           Sell
         </button>
       </Tooltip>
 
-
-      {/* Analytics */}
       <Tooltip
         title="Analytics (A)"
         placement="top"
@@ -168,6 +169,7 @@ const WatchListAction = ({ uid }) => {
         TransitionComponent={Grow}
       >
         <button
+          type="button"
           className="btn btn-sm btn-light border d-flex align-items-center justify-content-center"
           style={{
             width: "34px",
@@ -178,8 +180,6 @@ const WatchListAction = ({ uid }) => {
         </button>
       </Tooltip>
 
-
-      {/* More */}
       <Tooltip
         title="More"
         placement="top"
@@ -187,6 +187,7 @@ const WatchListAction = ({ uid }) => {
         TransitionComponent={Grow}
       >
         <button
+          type="button"
           className="btn btn-sm btn-light border d-flex align-items-center justify-content-center"
           style={{
             width: "34px",
@@ -200,6 +201,5 @@ const WatchListAction = ({ uid }) => {
     </div>
   );
 };
-
 
 export default WatchList;

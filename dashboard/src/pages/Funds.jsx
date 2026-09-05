@@ -1,8 +1,66 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+
 const Funds = () => {
+  const [funds, setFunds] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:3002/funds/allFunds")
+      .then((response) => {
+        setFunds(response.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching funds:", error);
+
+        if (error.response?.status === 404) {
+          setError("Funds account not found. Please add funds first.");
+        } else {
+          setError("Unable to load funds.");
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  // Loading
+  if (loading) {
+    return (
+      <div className="container-fluid">
+        <p className="text-secondary">Loading funds...</p>
+      </div>
+    );
+  }
+
+  // Error
+  if (error) {
+    return (
+      <div className="container-fluid">
+        <div className="alert alert-warning">
+          {error}
+        </div>
+      </div>
+    );
+  }
+
+  // No data
+  if (!funds) {
+    return (
+      <div className="container-fluid">
+        <div className="alert alert-warning">
+          No funds data available.
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="container-fluid">
 
-      {/* Header */}
+      {/* Top section */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <p className="text-secondary mb-0">
           Instant, zero-cost fund transfers with UPI
@@ -25,7 +83,9 @@ const Funds = () => {
         <div className="col-md-7">
           <div className="border rounded p-4 bg-white">
 
-            <h5 className="mb-4 fw-normal">Equity</h5>
+            <h5 className="mb-4 fw-normal">
+              Equity
+            </h5>
 
             {/* Main balances */}
             <div className="row mb-3">
@@ -34,8 +94,9 @@ const Funds = () => {
                 <p className="text-secondary small mb-1">
                   Available margin
                 </p>
+
                 <h5 className="text-success mb-0">
-                  4,043.10
+                  ₹{Number(funds.availableCash).toFixed(2)}
                 </h5>
               </div>
 
@@ -43,8 +104,9 @@ const Funds = () => {
                 <p className="text-secondary small mb-1">
                   Used margin
                 </p>
+
                 <h5 className="mb-0">
-                  3,757.30
+                  ₹0.00
                 </h5>
               </div>
 
@@ -52,8 +114,9 @@ const Funds = () => {
                 <p className="text-secondary small mb-1">
                   Available cash
                 </p>
+
                 <h5 className="mb-0">
-                  4,043.10
+                  ₹{Number(funds.availableCash).toFixed(2)}
                 </h5>
               </div>
 
@@ -61,77 +124,119 @@ const Funds = () => {
 
             <hr />
 
-            {/* Fund details */}
+            {/* Opening Balance */}
             <div className="d-flex justify-content-between py-2">
               <span className="text-secondary">
                 Opening Balance
               </span>
-              <span>4,043.10</span>
+
+              <span>
+                ₹{Number(funds.openingBalance).toFixed(2)}
+              </span>
             </div>
 
+            {/* Previous Closing Balance */}
             <div className="d-flex justify-content-between py-2">
               <span className="text-secondary">
                 Previous Closing Balance
               </span>
-              <span>3,736.40</span>
+
+              <span>
+                ₹{Number(funds.previousClosingBalance).toFixed(2)}
+              </span>
             </div>
 
+            {/* Payin */}
             <div className="d-flex justify-content-between py-2">
               <span className="text-secondary">
                 Payin
               </span>
-              <span>4,064.00</span>
+
+              <span>
+                ₹{Number(funds.payin).toFixed(2)}
+              </span>
             </div>
 
+            {/* SPAN */}
             <div className="d-flex justify-content-between py-2">
               <span className="text-secondary">
                 SPAN
               </span>
-              <span>0.00</span>
+
+              <span>
+                ₹{Number(funds.span).toFixed(2)}
+              </span>
             </div>
 
+            {/* Delivery Margin */}
             <div className="d-flex justify-content-between py-2">
               <span className="text-secondary">
                 Delivery margin
               </span>
-              <span>0.00</span>
+
+              <span>
+                ₹{Number(funds.deliveryMargin).toFixed(2)}
+              </span>
             </div>
 
+            {/* Exposure */}
             <div className="d-flex justify-content-between py-2">
               <span className="text-secondary">
                 Exposure
               </span>
-              <span>0.00</span>
+
+              <span>
+                ₹{Number(funds.exposure).toFixed(2)}
+              </span>
             </div>
 
+            {/* Options Premium */}
             <div className="d-flex justify-content-between py-2">
               <span className="text-secondary">
                 Options premium
               </span>
-              <span>0.00</span>
+
+              <span>
+                ₹{Number(funds.optionsPremium).toFixed(2)}
+              </span>
             </div>
 
             <hr />
 
+            {/* Collateral Liquid */}
             <div className="d-flex justify-content-between py-2">
               <span className="text-secondary">
                 Collateral (Liquid funds)
               </span>
-              <span>0.00</span>
+
+              <span>
+                ₹{Number(funds.collateralLiquid).toFixed(2)}
+              </span>
             </div>
 
+            {/* Collateral Equity */}
             <div className="d-flex justify-content-between py-2">
               <span className="text-secondary">
                 Collateral (Equity)
               </span>
-              <span>0.00</span>
+
+              <span>
+                ₹{Number(funds.collateralEquity).toFixed(2)}
+              </span>
             </div>
 
+            {/* Total Collateral */}
             <div className="d-flex justify-content-between py-2 fw-medium">
               <span>
                 Total Collateral
               </span>
-              <span>0.00</span>
+
+              <span>
+                ₹{(
+                  Number(funds.collateralLiquid) +
+                  Number(funds.collateralEquity)
+                ).toFixed(2)}
+              </span>
             </div>
 
           </div>
