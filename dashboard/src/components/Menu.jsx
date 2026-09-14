@@ -1,8 +1,15 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 
 const Menu = () => {
   const [profileOpen, setProfileOpen] = useState(false);
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    window.location.assign(import.meta.env.VITE_FRONTEND_URL || "http://localhost:5173/login");
+  };
 
   const menuItems = [
     { name: "Dashboard", path: "/", end: true },
@@ -52,10 +59,10 @@ const Menu = () => {
               fontSize: "12px",
             }}
           >
-            ZU
+            {(user?.name || "U").slice(0, 2).toUpperCase()}
           </div>
 
-          <span className="small text-secondary">USERID</span>
+          <span className="small text-secondary">{user?.name || "User"}</span>
         </button>
 
         {/* Dropdown */}
@@ -82,7 +89,7 @@ const Menu = () => {
             </li>
 
             <li>
-              <button className="dropdown-item text-danger">Logout</button>
+              <button className="dropdown-item text-danger" onClick={handleLogout}>Logout</button>
             </li>
           </ul>
         )}

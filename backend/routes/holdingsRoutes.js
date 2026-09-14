@@ -10,7 +10,7 @@ router.get("/allHoldings", authMiddleware, async (req, res) => {
     console.error("Error fetching holdings:", error);
     res
       .status(500)
-      .json({ message: "Error fetching holdings", error: error.message });
+      .json({ message: "Error fetching holdings" });
   }
 });
 module.exports = router;

@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../api/api";
 
 const Funds = () => {
   const [funds, setFunds] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [addingFunds, setAddingFunds] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    axios
-      .get("http://localhost:3002/funds/allFunds")
+    api
+      .get("/funds/allFunds")
       .then((response) => {
         setFunds(response.data);
       })
@@ -26,6 +27,19 @@ const Funds = () => {
       });
   }, []);
 
+  const handleAddFunds = async () => {
+    setAddingFunds(true);
+    setError("");
+    try {
+      const response = await api.post("/funds/addFunds");
+      setFunds(response.data);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to add funds.");
+    } finally {
+      setAddingFunds(false);
+    }
+  };
+
   // Loading
   if (loading) {
     return (
@@ -40,7 +54,10 @@ const Funds = () => {
     return (
       <div className="container-fluid">
         <div className="alert alert-warning">
-          {error}
+          <p className="mb-3">{error}</p>
+          <button className="btn btn-success" onClick={handleAddFunds} disabled={addingFunds}>
+            {addingFunds ? "Creating account…" : "Create funds account"}
+          </button>
         </div>
       </div>
     );
@@ -67,8 +84,8 @@ const Funds = () => {
         </p>
 
         <div className="d-flex gap-2">
-          <button className="btn btn-success">
-            Add funds
+          <button className="btn btn-success" disabled>
+            Funds account active
           </button>
 
           <button className="btn btn-primary">

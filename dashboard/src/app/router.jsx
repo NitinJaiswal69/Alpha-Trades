@@ -8,11 +8,12 @@ import Holdings from "../pages/Holdings";
 import Positions from "../pages/Positions";
 import Funds from "../pages/Funds";
 import NotFound from "../pages/NotFound"
+import ProtectedRoute from "../components/ProtectedRoute";
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <DashboardLayout />,
+    element: <ProtectedRoute><DashboardLayout /></ProtectedRoute>,
     children: [
       {
         index: true,

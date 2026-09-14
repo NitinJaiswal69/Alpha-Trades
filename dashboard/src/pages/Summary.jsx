@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../api/api";
 
 const Summary = () => {
   const [funds, setFunds] = useState(null);
   const [allHoldings, setAllHoldings] = useState([]);
 
   useEffect(() => {
-    axios
-      .get("http://localhost:3002/funds/allFunds")
+    api
+      .get("/funds/allFunds")
       .then((response) => {
         setFunds(response.data);
       })
@@ -15,8 +15,8 @@ const Summary = () => {
         console.error("Error fetching funds:", error);
       });
 
-    axios
-      .get("http://localhost:3002/holdings/allHoldings")
+    api
+      .get("/holdings/allHoldings")
       .then((response) => {
         setAllHoldings(response.data);
       })

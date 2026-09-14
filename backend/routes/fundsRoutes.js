@@ -51,7 +51,6 @@ router.post("/addFunds", authMiddleware, async (req, res) => {
 
     res.status(500).json({
       message: "Error adding funds",
-      error: error.message,
     });
   }
 });
@@ -81,7 +80,6 @@ router.get("/allFunds", authMiddleware, async (req, res) => {
 
     res.status(500).json({
       message: "Error fetching funds",
-      error: error.message,
     });
   }
 });

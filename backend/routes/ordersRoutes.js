@@ -218,7 +218,6 @@ router.post("/newOrder", authMiddleware, async (req, res) => {
 
     return res.status(500).json({
       message: "Error creating order",
-      error: error.message,
     });
   }
 });
@@ -241,7 +240,6 @@ router.get("/allOrders", authMiddleware, async (req, res) => {
 
     return res.status(500).json({
       message: "Error fetching orders",
-      error: error.message,
     });
   }
 });

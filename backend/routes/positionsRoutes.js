@@ -26,7 +26,6 @@ router.get("/allPositions", authMiddleware, async (req, res) => {
 
     res.status(500).json({
       message: "Error fetching positions",
-      error: error.message,
     });
   }
 });

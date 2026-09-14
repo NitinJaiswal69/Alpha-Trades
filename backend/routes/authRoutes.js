@@ -116,7 +116,6 @@ router.post("/signup", async (req, res) => {
 
     return res.status(500).json({
       message: "Server error",
-      error: error.message,
     });
   }
 });
@@ -197,7 +196,6 @@ router.post("/verify-otp", async (req, res) => {
 
     return res.status(500).json({
       message: "Server error",
-      error: error.message,
     });
   }
 });
@@ -302,7 +300,6 @@ router.post("/login", async (req, res) => {
 
     return res.status(500).json({
       message: "Server error",
-      error: error.message,
     });
   }
 });
@@ -410,7 +407,6 @@ router.post("/verify-login-otp", async (req, res) => {
 
     return res.status(500).json({
       message: "Server error",
-      error: error.message,
     });
   }
 });

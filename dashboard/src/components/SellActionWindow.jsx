@@ -1,5 +1,5 @@
 import { useContext, useState } from "react";
-import axios from "axios";
+import api from "../../api/api";
 
 import GeneralContext from "./GeneralContext";
 
@@ -14,7 +14,7 @@ const SellActionWindow = ({ uid }) => {
     setError("");
 
     try {
-      await axios.post("http://localhost:3002/orders/newOrder", {
+      await api.post("/orders/newOrder", {
         name: uid,
         qty: Number(stockQuantity),
         price: Number(stockPrice),

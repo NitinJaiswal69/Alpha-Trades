@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../api/api";
 
 const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
@@ -7,8 +7,8 @@ const Holdings = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    axios
-      .get("http://localhost:3002/holdings/allHoldings")
+    api
+      .get("/holdings/allHoldings")
       .then((response) => {
         console.log("Holdings from backend:", response.data);
         setAllHoldings(Array.isArray(response.data) ? response.data : []);
