@@ -6,6 +6,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 
 const cors = require("cors");
+const cookieParser = require("cookie-parser");
 
 const holdingsRoutes = require("./routes/holdingsRoutes");
 const fundsRoutes = require("./routes/fundsRoutes");
@@ -19,7 +20,14 @@ const PORT = process.env.PORT || 3002;
 const url = process.env.MONGO_URL;
 
 app.use(express.json());
-app.use(cors());
+app.use(cookieParser());
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
 
 app.use("/auth", authRoutes);
 

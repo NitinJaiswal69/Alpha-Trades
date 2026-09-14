@@ -1,6 +1,8 @@
 const { Schema } = require("mongoose");
 
 const FundsSchema = new Schema({
+  // User who owns this funds account 
+  userId: { type: Schema.Types.ObjectId, ref: "User", required: true, },
   availableCash: { type: Number, required: true },
   openingBalance: { type: Number, required: true },
   previousClosingBalance: { type: Number, required: true },

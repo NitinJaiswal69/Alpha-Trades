@@ -1,16 +1,26 @@
+
 const express = require("express");
 
 const { OrdersModel } = require("../model/OrdersModel");
 const { FundsModel } = require("../model/FundsModel");
 const { HoldingsModel } = require("../model/HoldingsModel");
 
+const authMiddleware = require("../auth/authMiddleware");
+
 const router = express.Router();
 
-router.post("/newOrder", async (req, res) => {
+// =========================
+// CREATE NEW ORDER
+// =========================
+router.post("/newOrder", authMiddleware, async (req, res) => {
   try {
     const { name, qty, price, mode } = req.body;
 
+    // Logged-in user's ID from JWT
+    const userId = req.user.userId;
+
     console.log("ORDER RECEIVED:", {
+      userId,
       name,
       qty,
       price,
@@ -44,9 +54,11 @@ router.post("/newOrder", async (req, res) => {
     const totalValue = quantity * stockPrice;
 
     // =========================
-    // FIND FUNDS
+    // FIND USER'S FUNDS
     // =========================
-    const funds = await FundsModel.findOne({});
+    const funds = await FundsModel.findOne({
+      userId: userId,
+    });
 
     if (!funds) {
       return res.status(400).json({
@@ -66,10 +78,15 @@ router.post("/newOrder", async (req, res) => {
         });
       }
 
+      // Find holding belonging to THIS USER
       const existingHolding = await HoldingsModel.findOne({
+        userId: userId,
         name: name,
       });
 
+      // -----------------------------------------------
+      // EXISTING HOLDING
+      // -----------------------------------------------
       if (existingHolding) {
         const oldQty = Number(existingHolding.qty);
         const oldAvg = Number(existingHolding.avg);
@@ -84,8 +101,14 @@ router.post("/newOrder", async (req, res) => {
         existingHolding.price = stockPrice;
 
         await existingHolding.save();
-      } else {
+      }
+
+      // -----------------------------------------------
+      // NEW HOLDING
+      // -----------------------------------------------
+      else {
         const newHolding = new HoldingsModel({
+          userId: userId,
           name: name,
           qty: quantity,
           avg: stockPrice,
@@ -98,7 +121,10 @@ router.post("/newOrder", async (req, res) => {
         await newHolding.save();
       }
 
-      funds.availableCash -= totalValue;
+      // Deduct money from THIS USER'S funds
+      funds.availableCash =
+        Number(funds.availableCash) - totalValue;
+
       await funds.save();
     }
 
@@ -108,7 +134,9 @@ router.post("/newOrder", async (req, res) => {
     else if (mode === "SELL") {
       console.log("SELL REQUEST");
 
+      // Find holding belonging to THIS USER
       const existingHolding = await HoldingsModel.findOne({
+        userId: userId,
         name: name,
       });
 
@@ -147,13 +175,15 @@ router.post("/newOrder", async (req, res) => {
       if (remainingQuantity === 0) {
         await HoldingsModel.deleteOne({
           _id: existingHolding._id,
+          userId: userId,
         });
       } else {
         existingHolding.qty = remainingQuantity;
+
         await existingHolding.save();
       }
 
-      // Add money only AFTER successful quantity check
+      // Add money to THIS USER'S funds
       funds.availableCash =
         Number(funds.availableCash) + totalValue;
 
@@ -168,6 +198,7 @@ router.post("/newOrder", async (req, res) => {
     // SAVE ORDER
     // ==================================================
     const newOrder = new OrdersModel({
+      userId: userId,
       name: name,
       qty: quantity,
       price: stockPrice,
@@ -181,6 +212,7 @@ router.post("/newOrder", async (req, res) => {
       order: order,
       availableCash: funds.availableCash,
     });
+
   } catch (error) {
     console.error("ERROR CREATING ORDER:", error);
 
@@ -192,13 +224,18 @@ router.post("/newOrder", async (req, res) => {
 });
 
 // =========================
-// GET ALL ORDERS
+// GET USER'S ORDERS
 // =========================
-router.get("/allOrders", async (req, res) => {
+router.get("/allOrders", authMiddleware, async (req, res) => {
   try {
-    const orders = await OrdersModel.find({});
+    const userId = req.user.userId;
+
+    const orders = await OrdersModel.find({
+      userId: userId,
+    });
 
     return res.status(200).json(orders);
+
   } catch (error) {
     console.error("Error fetching orders:", error);
 
@@ -210,3 +247,4 @@ router.get("/allOrders", async (req, res) => {
 });
 
 module.exports = router;
+

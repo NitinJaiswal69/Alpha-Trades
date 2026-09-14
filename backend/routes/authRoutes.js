@@ -1,7 +1,9 @@
+const authMiddleware = require("../auth/authMiddleware");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
+const jwt = require("jsonwebtoken");
 
 const { UserModel } = require("../model/UserModel");
 
@@ -34,6 +36,7 @@ router.post("/signup", async (req, res) => {
       });
     }
 
+    // Normalize email
     const normalizedEmail = email.toLowerCase();
 
     // Check existing user
@@ -71,7 +74,9 @@ router.post("/signup", async (req, res) => {
       .digest("hex");
 
     // OTP expires after 5 minutes
-    const otpExpiryAt = new Date(Date.now() + 5 * 60 * 1000);
+    const otpExpiryAt = new Date(
+      Date.now() + 5 * 60 * 1000
+    );
 
     // =========================
     // CREATE USER
@@ -117,7 +122,7 @@ router.post("/signup", async (req, res) => {
 });
 
 // =========================
-// VERIFY OTP
+// VERIFY SIGNUP OTP
 // =========================
 
 router.post("/verify-otp", async (req, res) => {
@@ -131,6 +136,7 @@ router.post("/verify-otp", async (req, res) => {
       });
     }
 
+    // Normalize email
     const normalizedEmail = email.toLowerCase();
 
     // Find user
@@ -158,7 +164,7 @@ router.post("/verify-otp", async (req, res) => {
       });
     }
 
-    // Hash the OTP entered by user
+    // Hash entered OTP
     const otpHash = crypto
       .createHash("sha256")
       .update(otp)
@@ -195,6 +201,10 @@ router.post("/verify-otp", async (req, res) => {
     });
   }
 });
+
+// =========================
+// LOGIN
+// =========================
 
 router.post("/login", async (req, res) => {
   try {
@@ -269,7 +279,7 @@ router.post("/login", async (req, res) => {
     await user.save();
 
     // =========================
-    // SEND OTP
+    // SEND LOGIN OTP
     // =========================
 
     await transporter.sendMail({
@@ -297,4 +307,170 @@ router.post("/login", async (req, res) => {
   }
 });
 
+// =========================
+// VERIFY LOGIN OTP
+// =========================
+
+router.post("/verify-login-otp", async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    // Validate input
+    if (!email || !otp) {
+      return res.status(400).json({
+        message: "Email and OTP are required",
+      });
+    }
+
+    // Normalize email
+    const normalizedEmail = email.toLowerCase();
+
+    // Find user
+    const user = await UserModel.findOne({
+      email: normalizedEmail,
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    // Check OTP expiry
+    if (!user.otpExpiryAt || user.otpExpiryAt < new Date()) {
+      return res.status(400).json({
+        message: "OTP has expired",
+      });
+    }
+
+    // Hash entered OTP
+    const otpHash = crypto
+      .createHash("sha256")
+      .update(otp)
+      .digest("hex");
+
+    // Compare OTP
+    if (otpHash !== user.otpHash) {
+      return res.status(400).json({
+        message: "Invalid OTP",
+      });
+    }
+
+    // =========================
+    // OTP IS CORRECT
+    // =========================
+
+    // Remove OTP
+    user.otpHash = null;
+    user.otpExpiryAt = null;
+
+    // =========================
+    // CREATE JWT
+    // =========================
+
+    const token = jwt.sign(
+      {
+        userId: user._id,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1h",
+      }
+    );
+
+    // =========================
+    // STORE JWT IN COOKIE
+    // =========================
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: 60 * 60 * 1000,
+    });
+
+    await user.save();
+    console.log("JWT COOKIE CREATED");
+
+    // =========================
+    // LOGIN SUCCESS
+    // =========================
+
+    return res.status(200).json({
+      message: "Login successful",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+    });
+
+  } catch (error) {
+    console.error("Login OTP verification error:", error);
+
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
+  }
+});
+
+router.get("/me", authMiddleware, async (req, res) => {
+  try {
+    const user = await UserModel.findById(req.user.userId)
+      .select("-password -otpHash -otpExpiryAt");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Authenticated user",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        isVerified: user.isVerified,
+      },
+    });
+
+  } catch (error) {
+    console.error("Me route error:", error);
+
+    return res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+// =========================
+// LOGOUT
+// =========================
+router.post("/logout", authMiddleware, (req, res) => {
+  try {
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      path: "/",
+    });
+
+    return res.status(200).json({
+      message: "Logout successful",
+    });
+
+  } catch (error) {
+    console.error("Logout error:", error);
+
+    return res.status(500).json({
+      message: "Logout failed",
+    });
+  }
+});
+
+
+
 module.exports = router;
+
