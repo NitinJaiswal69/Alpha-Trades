@@ -1,65 +1,7 @@
-function Brokerage() {
-  return (
-    <div className="container my-5 py-5">
-      <div className="row align-items-start gx-5">
+import { ReceiptText } from "lucide-react";
 
-        {/* Brokerage Details */}
-        <div className="col-lg-8 pe-lg-5">
-          <h2 className="fw-semibold mb-4">
-            Brokerage & Charges
-          </h2>
+const charges = ["₹0 brokerage on equity delivery trades.", "Flat ₹20 or 0.03% per executed intraday order, whichever is lower.", "Flat ₹20 brokerage per executed futures and options order.", "Direct mutual fund investments are commission-free.", "Applicable taxes and statutory exchange charges are displayed before you trade.", "No hidden fees — costs are made clear before placing an order."];
 
-          <ul className="text-muted lh-lg ps-4">
-            <li className="mb-3">
-              ₹0 brokerage on equity delivery trades.
-            </li>
-
-            <li className="mb-3">
-              Flat ₹20 or 0.03% per executed order for intraday trades,
-              whichever is lower.
-            </li>
-
-            <li className="mb-3">
-              Flat ₹20 brokerage per executed order on futures and
-              options trades.
-            </li>
-
-            <li className="mb-3">
-              Direct mutual fund investments are completely
-              commission-free.
-            </li>
-
-            <li className="mb-3">
-              Applicable taxes, exchange charges, and statutory fees
-              are charged as per regulations.
-            </li>
-
-            <li>
-              No hidden charges — all applicable costs are clearly
-              shown before placing an order.
-            </li>
-          </ul>
-        </div>
-
-        {/* Charges */}
-        <div className="col-lg-4 ps-lg-4 mt-5 mt-lg-0">
-          <h1 className="display-6 fw-bold">
-            List of Charges
-          </h1>
-
-          <p className="text-muted mt-4 lh-lg">
-            View a transparent breakdown of brokerage, taxes, and
-            other applicable charges before you trade.
-          </p>
-
-          <a href="#" className="text-decoration-none">
-            View detailed charges →
-          </a>
-        </div>
-
-      </div>
-    </div>
-  );
-}
+const Brokerage = () => <section className="section-space bg-white"><div className="container"><div className="row align-items-start g-4"><div className="col-lg-7"><p className="section-kicker">Brokerage</p><h2 className="section-title mb-3">Clear terms, clear decisions.</h2><p className="section-copy mb-0">We keep our pricing easy to understand, so you can see what applies to your order before you proceed.</p></div><div className="col-lg-5"><article className="charges-card"><div className="d-flex align-items-center gap-2 mb-3"><span className="feature-icon"><ReceiptText size={20}/></span><h3 className="h5 fw-bold mb-0">Brokerage &amp; charges</h3></div><ul className="charges-list">{charges.map((charge)=><li key={charge}>{charge}</li>)}</ul></article></div></div></div></section>;
 
 export default Brokerage;

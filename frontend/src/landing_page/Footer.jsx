@@ -52,18 +52,13 @@ function Footer() {
 
 
   return (
-    <footer className="border-top mt-4 bg-light">
+    <footer className="footer-modern mt-0">
       <div className="container py-5">
         {/* Navigation Links Grid */}
         <div className="row g-4 mb-5">
           {/* Logo & Copyright Column */}
           <div className="col-12 col-md-3">
-            <img
-              src="media/logo.png"
-              alt="Alpha Logo"
-              className="mb-3"
-              style={{ width: "130px", height: "auto" }}
-            />
+            <div className="d-flex align-items-center gap-2 mb-3 text-white"><span className="brand-mark bg-white text-dark">A</span><span className="brand-name">Alpha</span></div>
             <p className="text-secondary small mb-0">
               &copy; 2010 - 2026, Alpha Broking Ltd. All rights reserved.
             </p>
@@ -93,7 +88,7 @@ function Footer() {
 
           {/* Company Column */}
           <div className="col-6 col-md-3">
-            <h6 className="fw-bold mb-3 text-dark">Company</h6>
+            <h6 className="fw-bold mb-3 text-white">Company</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 small">
               {companyLinks.map((item) => (
                 <li key={item.href}>
@@ -107,7 +102,7 @@ function Footer() {
 
           {/* Support Column */}
           <div className="col-6 col-md-3">
-            <h6 className="fw-bold mb-3 text-dark">Support</h6>
+            <h6 className="fw-bold mb-3 text-white">Support</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 small">
               {supportLinks.map((item) => (
                 <li key={item.href}>
@@ -121,7 +116,7 @@ function Footer() {
 
           {/* Account Column */}
           <div className="col-6 col-md-3">
-            <h6 className="fw-bold mb-3 text-dark">Account</h6>
+            <h6 className="fw-bold mb-3 text-white">Account</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 small">
               {accountLinks.map((item) => (
                 <li key={item.href}>

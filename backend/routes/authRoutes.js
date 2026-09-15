@@ -188,8 +188,26 @@ router.post("/verify-otp", async (req, res) => {
 
     await user.save();
 
+    const token = jwt.sign(
+      { userId: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" },
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: 60 * 60 * 1000,
+    });
+
     return res.status(200).json({
-      message: "Email verified successfully",
+      message: "Email verified and logged in successfully",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
     });
   } catch (error) {
     console.error("OTP verification error:", error);

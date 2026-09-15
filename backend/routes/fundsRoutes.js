@@ -30,8 +30,8 @@ router.post("/addFunds", authMiddleware, async (req, res) => {
     funds = new FundsModel({
       userId: userId,
 
-      availableCash: 4043.1,
-      openingBalance: 4043.1,
+      availableCash: 4041513.1,
+      openingBalance: 4054543.1,
       previousClosingBalance: 3736.4,
       payin: 4064.0,
       span: 0,

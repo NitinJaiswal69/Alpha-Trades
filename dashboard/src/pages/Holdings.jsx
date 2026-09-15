@@ -1,272 +1,152 @@
-import { useEffect, useState } from "react";
+import { ChartNoAxesCombined } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import api from "../../api/api";
+import { DashboardLoading } from "./Summary";
+import { VerticalGraph } from "../components/VerticalGraph";
+
+const currency = (value) =>
+    `₹${Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const Holdings = () => {
-  const [allHoldings, setAllHoldings] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+    const [holdings, setHoldings] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-  useEffect(() => {
-    api
-      .get("/holdings/allHoldings")
-      .then((response) => {
-        console.log("Holdings from backend:", response.data);
-        setAllHoldings(Array.isArray(response.data) ? response.data : []);
-      })
-      .catch((error) => {
-        console.error("Error fetching holdings:", error);
-        setError("Unable to load holdings.");
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+    const labels = holdings.map((holding) => holding.name);
 
-  // =========================
-  // TOTAL INVESTMENT
-  // =========================
-  const totalInvestment = allHoldings.reduce(
-    (total, stock) =>
-      total +
-      Number(stock.avg || 0) * Number(stock.qty || 0),
-    0
-  );
+    const data = {
+        labels,
+        datasets: [
+            {
+                label: "Invested value",
+                data: holdings.map((holding) => Number(holding.avg || 0) * Number(holding.qty || 0)),
+                backgroundColor: "rgba(40, 86, 215, 0.7)",
+            },
+            {
+                label: "Current value",
+                data: holdings.map((holding) => Number(holding.price || 0) * Number(holding.qty || 0)),
+                backgroundColor: "rgba(22, 131, 90, 0.7)",
+            },
+        ],
+    };
 
-  // =========================
-  // CURRENT VALUE
-  // =========================
-  const currentValue = allHoldings.reduce(
-    (total, stock) =>
-      total +
-      Number(stock.price || 0) * Number(stock.qty || 0),
-    0
-  );
 
-  // =========================
-  // TOTAL P&L
-  // =========================
-  const totalPnL = currentValue - totalInvestment;
 
-  // =========================
-  // P&L PERCENTAGE
-  // =========================
-  const pnlPercentage =
-    totalInvestment > 0
-      ? (totalPnL / totalInvestment) * 100
-      : 0;
+    useEffect(() => {
+        api
+            .get("/holdings/allHoldings")
+            .then((response) =>
+                setHoldings(Array.isArray(response.data) ? response.data : []),
+            )
+            .catch((requestError) =>
+                setError(
+                    requestError.response?.data?.message || "Unable to load holdings.",
+                ),
+            )
+            .finally(() => setLoading(false));
+    }, []);
 
-  const pnlClass =
-    totalPnL >= 0
-      ? "text-success"
-      : "text-danger";
-
-  // =========================
-  // LOADING
-  // =========================
-  if (loading) {
+    const totals = useMemo(() => {
+        const investment = holdings.reduce(
+            (sum, item) => sum + Number(item.avg || 0) * Number(item.qty || 0),
+            0,
+        );
+        const value = holdings.reduce(
+            (sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0),
+            0,
+        );
+        return { investment, value, pnl: value - investment };
+    }, [holdings]);
+    if (loading) return <DashboardLoading />;
+    if (error)
+        return <div className="alert alert-danger auth-alert">{error}</div>;
     return (
-      <div className="container-fluid">
-        <p className="text-secondary">
-          Loading holdings...
-        </p>
-      </div>
+        <div>
+            <PageHeader
+                label="Portfolio"
+                title={`Holdings · ${holdings.length}`}
+                copy="Your long-term investments, in one place."
+            />
+            <div className="row g-3 mb-4">
+                <Stat label="Invested value" value={currency(totals.investment)} />
+                <Stat label="Current value" value={currency(totals.value)} />
+                <Stat
+                    label="Overall P&amp;L"
+                    value={`${totals.pnl >= 0 ? "+" : ""}${currency(totals.pnl)}`}
+                    className={totals.pnl >= 0 ? "positive" : "negative"}
+                />
+            </div>
+            <section className="dashboard-panel table-wrap">
+                {holdings.length === 0 ? (
+                    <Empty />
+                ) : (
+                    <table className="table data-table">
+                        <thead>
+                            <tr>
+                                <th>Instrument</th>
+                                <th>Qty.</th>
+                                <th>Average</th>
+                                <th>Last price</th>
+                                <th>Current value</th>
+                                <th>P&amp;L</th>
+                                <th>Day change</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {holdings.map((stock) => {
+                                const qty = Number(stock.qty || 0);
+                                const current = qty * Number(stock.price || 0);
+                                const pnl = current - qty * Number(stock.avg || 0);
+                                return (
+                                    <tr key={stock._id}>
+                                        <td className="fw-bold">{stock.name}</td>
+                                        <td>{qty}</td>
+                                        <td>{currency(stock.avg)}</td>
+                                        <td>{currency(stock.price)}</td>
+                                        <td>{currency(current)}</td>
+                                        <td className={pnl >= 0 ? "positive" : "negative"}>
+                                            {pnl >= 0 ? "+" : ""}
+                                            {currency(pnl)}
+                                        </td>
+                                        <td className={stock.isLoss ? "negative" : "positive"}>
+                                            {stock.day || "0%"}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                )}
+            </section>
+            <VerticalGraph data={data} />
+        </div>
     );
-  }
-
-  // =========================
-  // ERROR
-  // =========================
-  if (error) {
-    return (
-      <div className="container-fluid">
-        <div className="alert alert-danger">
-          {error}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="container-fluid">
-
-      {/* Header */}
-      <div className="mb-4">
-        <h3 className="fw-normal mb-1">
-          Holdings ({allHoldings.length})
-        </h3>
-
-        <p className="text-secondary mb-0">
-          Your current investments
-        </p>
-      </div>
-
-      {/* Holdings Table */}
-      <div
-        className="border rounded bg-white"
-        style={{
-          maxHeight: "400px",
-          overflowY: "auto",
-          overflowX: "auto",
-        }}
-      >
-        <table className="table table-hover align-middle mb-0">
-
-          {/* Table Header */}
-          <thead
-            className="table-light"
-            style={{
-              position: "sticky",
-              top: 0,
-              zIndex: 2,
-            }}
-          >
-            <tr>
-              <th>Instrument</th>
-              <th>Qty.</th>
-              <th>Avg. cost</th>
-              <th>LTP</th>
-              <th>Cur. val</th>
-              <th>P&L</th>
-              <th>Net chg.</th>
-              <th>Day chg.</th>
-            </tr>
-          </thead>
-
-          {/* Table Body */}
-          <tbody>
-            {allHoldings.length === 0 ? (
-              <tr>
-                <td
-                  colSpan="8"
-                  className="text-center text-secondary py-5"
-                >
-                  No holdings available
-                </td>
-              </tr>
-            ) : (
-              allHoldings.map((stock) => {
-                const qty = Number(stock.qty || 0);
-                const avg = Number(stock.avg || 0);
-                const price = Number(stock.price || 0);
-
-                const investment = avg * qty;
-                const currValue = price * qty;
-                const pnl = currValue - investment;
-
-                const profitClass =
-                  pnl >= 0
-                    ? "text-success"
-                    : "text-danger";
-
-                const dayClass =
-                  stock.isLoss
-                    ? "text-danger"
-                    : "text-success";
-
-                return (
-                  <tr key={stock._id}>
-
-                    <td className="fw-medium">
-                      {stock.name}
-                    </td>
-
-                    <td>
-                      {qty}
-                    </td>
-
-                    <td>
-                      ₹{avg.toFixed(2)}
-                    </td>
-
-                    <td>
-                      ₹{price.toFixed(2)}
-                    </td>
-
-                    <td>
-                      ₹{currValue.toFixed(2)}
-                    </td>
-
-                    <td className={profitClass}>
-                      ₹{pnl.toFixed(2)}
-                    </td>
-
-                    <td className={profitClass}>
-                      {stock.net || "0%"}
-                    </td>
-
-                    <td className={dayClass}>
-                      {stock.day || "0%"}
-                    </td>
-
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-
-        </table>
-      </div>
-
-      {/* Summary */}
-      <div className="row g-4 mt-4">
-
-        {/* Total Investment */}
-        <div className="col-md-4">
-          <div
-            className="border rounded p-4 bg-white h-100"
-            style={{ minHeight: "130px" }}
-          >
-            <p className="text-secondary mb-2">
-              Total investment
-            </p>
-
-            <h4 className="mb-0 fs-5">
-              ₹{totalInvestment.toFixed(2)}
-            </h4>
-          </div>
-        </div>
-
-        {/* Current Value */}
-        <div className="col-md-4">
-          <div
-            className="border rounded p-4 bg-white h-100"
-            style={{ minHeight: "130px" }}
-          >
-            <p className="text-secondary mb-2">
-              Current value
-            </p>
-
-            <h4 className="mb-0 fs-5">
-              ₹{currentValue.toFixed(2)}
-            </h4>
-          </div>
-        </div>
-
-        {/* P&L */}
-        <div className="col-md-4">
-          <div
-            className="border rounded p-4 bg-white h-100"
-            style={{ minHeight: "130px" }}
-          >
-            <p className="text-secondary mb-2">
-              P&L
-            </p>
-
-            <h4 className={`${pnlClass} mb-0 fs-5`}>
-              ₹{totalPnL.toFixed(2)}
-
-              <span className="ms-2 fs-6">
-                {totalPnL >= 0 ? "+" : ""}
-                {pnlPercentage.toFixed(2)}%
-              </span>
-            </h4>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  );
 };
-
+export const PageHeader = ({ label, title, copy }) => (
+    <header className="mb-4">
+        <p className="page-eyebrow mb-2">{label}</p>
+        <h1 className="page-title h2 mb-1">{title}</h1>
+        <p className="text-secondary mb-0">{copy}</p>
+    </header>
+);
+export const Stat = ({ label, value, className = "" }) => (
+    <div className="col-md-4">
+        <div className="dashboard-panel metric-card">
+            <p className="metric-label mb-2">{label}</p>
+            <div className={`metric-value ${className}`}>{value}</div>
+        </div>
+    </div>
+);
+export const Empty = ({
+    title = "No holdings yet",
+    copy = "Your holdings will appear here after you place your first order.",
+}) => (
+    <div className="empty-state">
+        <span className="empty-icon">
+            <ChartNoAxesCombined size={23} />
+        </span>
+        <h2 className="h5 fw-bold">{title}</h2>
+        <p className="small mb-0">{copy}</p>
+    </div>
+);
 export default Holdings;

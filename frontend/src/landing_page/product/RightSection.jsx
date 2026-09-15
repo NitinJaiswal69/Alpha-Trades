@@ -1,47 +1,7 @@
-function RightSection({
-  imgUrl,
-  productName,
-  productDescription,
-  learnMore,
-}) {
-  return (
-    <div className="container py-5 my-5">
-      <div className="row align-items-center justify-content-center g-5">
+import { ArrowRight } from "lucide-react";
 
-        {/* Content */}
-        <div className="col-md-4">
-          <h2 className="fw-bold mb-3">
-            {productName}
-          </h2>
-
-          <p className="text-secondary mb-4">
-            {productDescription}
-          </p>
-
-          <a
-            href={learnMore}
-            className="text-decoration-none fw-semibold"
-          >
-            Learn More →
-          </a>
-        </div>
-
-        {/* Image */}
-        <div className="col-md-6 text-center">
-          <img
-            src={imgUrl}
-            alt={productName}
-            className="img-fluid"
-            style={{
-              maxWidth: "450px",
-              width: "100%",
-            }}
-          />
-        </div>
-
-      </div>
-    </div>
-  );
-}
+const RightSection = ({ imgUrl, productName, productDescription, learnMore }) => (
+  <section className="product-row"><div className="container"><div className="row align-items-center justify-content-center g-5"><div className="col-lg-4"><div className="product-copy"><p className="section-kicker">Alpha product</p><h2 className="section-title h1 mb-3">{productName}</h2><p className="section-copy mb-4">{productDescription}</p><a className="product-link" href={learnMore}>Learn more <ArrowRight size={16}/></a></div></div><div className="col-lg-6 order-mobile-first"><div className="product-visual"><img src={imgUrl} alt={`${productName} product preview`}/></div></div></div></div></section>
+);
 
 export default RightSection;

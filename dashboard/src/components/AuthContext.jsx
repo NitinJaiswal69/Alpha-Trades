@@ -1,8 +1,7 @@
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../../api/api";
-
-const AuthContext = createContext();
+import AuthStore from "./authStore";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -21,7 +20,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  useEffect(() => { refreshAuth(); }, []);
+  useEffect(() => { Promise.resolve().then(refreshAuth); }, []);
 
   const logout = async () => {
     try {
@@ -31,7 +30,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider
+    <AuthStore.Provider
       value={{
         user,
         setUser,
@@ -41,11 +40,7 @@ export const AuthProvider = ({ children }) => {
       }}
     >
       {children}
-    </AuthContext.Provider>
+    </AuthStore.Provider>
   );
-};
-
-export const useAuth = () => {
-  return useContext(AuthContext);
 };
 

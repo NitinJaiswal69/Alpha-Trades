@@ -1,42 +1,8 @@
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import AuthCard from "./AuthCard";
 
-const Login = () => {
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({ email: "", password: "" });
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (!formData.email.trim() || !formData.password) {
-      setError("Email and password are required.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-    try {
-      await api.post("/auth/login", formData);
-      navigate("/verify-login-otp", { state: { email: formData.email.trim() } });
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || "Unable to start login.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return <AuthCard title="Welcome back" subtitle="Sign in to access your trading dashboard.">
-    {error && <div className="alert alert-danger" role="alert">{error}</div>}
-    <form onSubmit={handleSubmit} noValidate>
-      <div className="mb-3"><label className="form-label" htmlFor="email">Email</label><input id="email" className="form-control" type="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required /></div>
-      <div className="mb-4"><label className="form-label" htmlFor="password">Password</label><input id="password" className="form-control" type="password" autoComplete="current-password" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} required /></div>
-      <button className="btn btn-primary w-100" disabled={loading}>{loading ? "Sending OTP…" : "Continue"}</button>
-    </form>
-    <p className="text-center text-secondary mb-0 mt-4">New to the platform? <Link to="/signup">Create an account</Link></p>
-  </AuthCard>;
-};
-
+const Login = () => { const navigate=useNavigate(); const [formData,setFormData]=useState({email:"",password:""}); const [error,setError]=useState(""); const [loading,setLoading]=useState(false); const [showPassword,setShowPassword]=useState(false); const handleSubmit=async(event)=>{event.preventDefault();if(!formData.email.trim()||!formData.password){setError("Email and password are required.");return;}setLoading(true);setError("");try {await api.post("/auth/login",formData);navigate("/verify-login-otp",{state:{email:formData.email.trim()}});} catch(requestError) {setError(requestError.response?.data?.message||"Unable to start login.");} finally {setLoading(false);}}; return <AuthCard title="Welcome back" subtitle="Sign in to continue to your trading dashboard."><form onSubmit={handleSubmit} noValidate>{error&&<div className="alert alert-danger auth-alert" role="alert">{error}</div>}<div className="mb-3"><label className="form-label" htmlFor="email">Email address</label><input id="email" className="form-control" type="email" autoComplete="email" placeholder="you@example.com" value={formData.email} onChange={(e)=>setFormData({...formData,email:e.target.value})} required /></div><div className="mb-4 position-relative"><label className="form-label" htmlFor="password">Password</label><input id="password" className="form-control pe-5" type={showPassword?"text":"password"} autoComplete="current-password" placeholder="Your password" value={formData.password} onChange={(e)=>setFormData({...formData,password:e.target.value})} required /><button type="button" className="btn btn-sm password-toggle" aria-label={showPassword?"Hide password":"Show password"} onClick={()=>setShowPassword(!showPassword)}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div><button className="btn btn-primary auth-submit w-100" disabled={loading}>{loading?<><LoaderCircle className="me-2 spin" size={17}/>Sending verification code…</>:"Continue"}</button></form><p className="text-center text-secondary small mb-0 mt-4">New to Alpha? <Link className="text-primary fw-semibold" to="/signup">Create an account</Link></p></AuthCard>; };
 export default Login;

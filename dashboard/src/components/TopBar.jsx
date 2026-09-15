@@ -1,60 +1,16 @@
 import Menu from "./Menu";
 
-const TopBar = () => {
-  return (
-    <div className="d-flex align-items-center bg-white border-bottom">
-
-      {/* Left - Market Indices */}
-      <div
-        className="d-flex align-items-center flex-shrink-0 border-end"
-        style={{
-          width: "28%",
-          height: "68px",
-        }}
-      >
-        <div className="d-flex align-items-center px-4 gap-4">
-
-          <div className="d-flex align-items-center gap-3">
-            <span className="text-secondary small">NIFTY 50</span>
-            <span className="text-danger small">100.2</span>
-          </div>
-
-          <div className="d-flex align-items-center gap-3">
-            <span className="text-secondary small">SENSEX</span>
-            <span className="text-danger small">100.2</span>
-          </div>
-
-          <div className="d-flex align-items-center gap-3">
-            <span className="text-secondary small">BANK NIFTY</span>
-            <span className="text-success small">100.2</span>
-          </div>
-
-        </div>
+const TopBar = () => (
+  <header className="dashboard-topbar">
+    <div className="h-100 px-3 px-md-4 d-flex align-items-center gap-4">
+      <a href="/" className="dashboard-brand d-flex align-items-center gap-2"><span className="dashboard-brand-mark">A</span> Alpha</a>
+      <div className="market-ticker d-none d-xl-flex gap-4 border-start ps-4">
+        <span><strong>NIFTY 50</strong><span className="negative">22,124.65 −0.24%</span></span>
+        <span><strong>SENSEX</strong><span className="positive">72,526.64 +0.18%</span></span>
       </div>
-
-      {/* Right section */}
-      <div className="flex-grow-1 d-flex align-items-center">
-
-        {/* Logo - LEFT */}
-        <a href="/" className="ms-4">
-          <img
-            src="/media/logo.png"
-            alt="Logo"
-            width="80"
-            height="50"
-            className="img-fluid"
-          />
-        </a>
-
-        {/* Navigation - RIGHT */}
-        <div className="ms-auto me-4">
-          <Menu />
-        </div>
-
-      </div>
-
+      <div className="ms-auto"><Menu /></div>
     </div>
-  );
-};
+  </header>
+);
 
 export default TopBar;

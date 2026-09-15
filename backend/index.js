@@ -13,6 +13,7 @@ const fundsRoutes = require("./routes/fundsRoutes");
 const positionsRoutes = require("./routes/positionsRoutes");
 const ordersRoutes = require("./routes/ordersRoutes");
 const authRoutes = require("./routes/authRoutes");
+const marketRoutes = require("./routes/marketRoutes");
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use("/holdings", holdingsRoutes);
 app.use("/positions", positionsRoutes);
 app.use("/orders", ordersRoutes);
 app.use("/funds", fundsRoutes);
+app.use("/market", marketRoutes);
 
 
 mongoose

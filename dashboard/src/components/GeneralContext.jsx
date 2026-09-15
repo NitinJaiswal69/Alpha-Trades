@@ -18,26 +18,26 @@ const GeneralContext = createContext({
 export const GeneralContextProvider = ({ children }) => {
   const [isBuyWindowOpen, setIsBuyWindowOpen] = useState(false);
   const [isSellWindowOpen, setIsSellWindowOpen] = useState(false);
-  const [selectedStockUID, setSelectedStockUID] = useState("");
+  const [selectedStock, setSelectedStock] = useState(null);
 
-  const openBuyWindow = useCallback((uid) => {
-    setSelectedStockUID(uid);
+  const openBuyWindow = useCallback((stock) => {
+    setSelectedStock(stock);
     setIsBuyWindowOpen(true);
   }, []);
 
   const closeBuyWindow = useCallback(() => {
     setIsBuyWindowOpen(false);
-    setSelectedStockUID("");
+    setSelectedStock(null);
   }, []);
 
-  const openSellWindow = useCallback((uid) => {
-    setSelectedStockUID(uid);
+  const openSellWindow = useCallback((stock) => {
+    setSelectedStock(stock);
     setIsSellWindowOpen(true);
   }, []);
 
   const closeSellWindow = useCallback(() => {
     setIsSellWindowOpen(false);
-    setSelectedStockUID("");
+    setSelectedStock(null);
   }, []);
 
   const contextValue = useMemo(
@@ -60,11 +60,11 @@ export const GeneralContextProvider = ({ children }) => {
       {children}
 
       {isBuyWindowOpen && (
-        <BuyActionWindow uid={selectedStockUID} />
+        <BuyActionWindow uid={selectedStock?.name} initialPrice={selectedStock?.price} />
       )}
 
       {isSellWindowOpen && (
-        <SellActionWindow uid={selectedStockUID} />
+        <SellActionWindow uid={selectedStock?.name} initialPrice={selectedStock?.price} />
       )}
     </GeneralContext.Provider>
   );

@@ -1,205 +1,104 @@
-import { useState, useContext } from "react";
+import { Search } from "lucide-react";
+import { useContext, useMemo, useState } from "react";
 import { watchlist } from "../../data/data";
-
 import GeneralContext from "./GeneralContext";
-
-import {
-  BarChartOutlined,
-  KeyboardArrowDown,
-  KeyboardArrowUp,
-  MoreHoriz,
-} from "@mui/icons-material";
-
-import Tooltip from "@mui/material/Tooltip";
-import { Grow } from "@mui/material";
-
+import { DoughnutChart } from "./Doughnut";
 const WatchList = () => {
-  return (
-    <div className="bg-white">
+    const [query, setQuery] = useState("");
+    const stocks = useMemo(
+        () =>
+            watchlist.filter((stock) =>
+                stock.name.toLowerCase().includes(query.toLowerCase()),
+            ),
+        [query],
+    );
+    const data = {
+        labels: stocks.map((stock) => stock.name),
+        datasets: [
+            {
+                label: "Price",
+                data: stocks.map((stock) => Number(stock.price || 0)),
+                backgroundColor: [
+                    "rgba(40, 86, 215, 0.7)",
+                    "rgba(22, 131, 90, 0.7)",
+                    "rgba(215, 71, 90, 0.7)",
+                    "rgba(17, 24, 39, 0.7)",
+                    "rgba(100, 116, 139, 0.7)",
+                    "rgba(229, 234, 242, 0.9)",
+                ],
+                borderColor: [
+                    "#2856d7",
+                    "#16835a",
+                    "#d7475a",
+                    "#111827",
+                    "#64748b",
+                    "#e5eaf2",
+                ],
+                borderWidth: 1,
+            },
 
-      <div className="p-2 border-bottom">
-        <div className="d-flex align-items-center">
+        ],
+    };
 
-          <input
-            type="text"
-            placeholder="Search eg: infy, bse, nifty fut weekly, gold mcx..."
-            className="form-control form-control-sm border-0 shadow-none"
-          />
-
-          <span className="text-muted small text-nowrap ms-2">
-            {watchlist.length} / 50
-          </span>
-
-        </div>
-      </div>
-
-      <ul className="list-group list-group-flush">
-
-        {watchlist.map((stock, index) => (
-          <WatchListItem
-            stock={stock}
-            key={index}
-          />
-        ))}
-
-      </ul>
-
-    </div>
-  );
+    return (
+        <section className="watchlist-card">
+            <div className="position-relative">
+                <Search
+                    size={16}
+                    className="position-absolute top-50 translate-middle-y ms-3 text-secondary"
+                />
+                <input
+                    className="form-control watchlist-search ps-5"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search instruments"
+                    aria-label="Search watchlist"
+                />
+            </div>
+            <div className="px-3 py-2 d-flex justify-content-between align-items-center">
+                <span className="small fw-bold">Watchlist</span>
+                <span className="small text-secondary">
+                    {stocks.length} instruments
+                </span>
+            </div>
+            <ul className="list-group list-group-flush">
+                {stocks.map((stock) => (
+                    <WatchListItem key={stock.name} stock={stock} />
+                ))}
+            </ul>
+            <DoughnutChart data={data} />
+        </section>
+    );
 };
-
 const WatchListItem = ({ stock }) => {
-
-  const [showWatchListAction, setShowWatchListAction] =
-    useState(false);
-
-  const handleMouseEnter = () => {
-    setShowWatchListAction(true);
-  };
-
-  const handleMouseLeave = () => {
-    setShowWatchListAction(false);
-  };
-
-  return (
-    <li
-      className="list-group-item border-0 border-bottom px-4 py-3 position-relative"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
-
-      <div className="d-flex align-items-center justify-content-between">
-
-        <p
-          className={`mb-0 small ${
-            stock.isDown
-              ? "text-danger"
-              : "text-success"
-          }`}
-        >
-          {stock.name}
-        </p>
-
-        <div
-          className={`d-flex align-items-center gap-1 ${
-            showWatchListAction ? "invisible" : ""
-          }`}
-        >
-          <span className="text-secondary small">
-            {stock.percent}
-          </span>
-
-          {stock.isDown ? (
-            <KeyboardArrowDown
-              className="text-danger"
-              fontSize="small"
-            />
-          ) : (
-            <KeyboardArrowUp
-              className="text-success"
-              fontSize="small"
-            />
-          )}
-
-          <span className="text-secondary small ms-1">
-            {stock.price}
-          </span>
-        </div>
-
-      </div>
-
-      {showWatchListAction && (
-        <WatchListAction uid={stock.name} />
-      )}
-
-    </li>
-  );
+    const { openBuyWindow, openSellWindow } = useContext(GeneralContext);
+    const movement = stock.isDown ? "negative" : "positive";
+    return (
+        <li className="list-group-item watch-item">
+            <div className="d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div className="watch-symbol">{stock.name}</div>
+                    <small className={movement}>{stock.percent}</small>
+                </div>
+                <div className="text-end">
+                    <div className="watch-price">₹{Number(stock.price).toFixed(2)}</div>
+                    <div className="trade-actions mt-1">
+                        <button
+                            className="btn btn-sm btn-outline-success py-0 px-2 me-1"
+                            onClick={() => openBuyWindow(stock)}
+                        >
+                            Buy
+                        </button>
+                        <button
+                            className="btn btn-sm btn-outline-danger py-0 px-2"
+                            onClick={() => openSellWindow(stock)}
+                        >
+                            Sell
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </li>
+    );
 };
-
-const WatchListAction = ({ uid }) => {
-
-  const {
-    openBuyWindow,
-    openSellWindow,
-  } = useContext(GeneralContext);
-
-  return (
-    <div className="position-absolute top-50 end-0 translate-middle-y me-2 d-flex align-items-center gap-1">
-
-      <Tooltip
-        title="Buy (B)"
-        placement="top"
-        arrow
-        TransitionComponent={Grow}
-      >
-        <button
-          type="button"
-          className="btn btn-sm btn-primary px-3"
-          onClick={(e) => {
-            e.stopPropagation();
-            openBuyWindow(uid);
-          }}
-        >
-          Buy
-        </button>
-      </Tooltip>
-
-      <Tooltip
-        title="Sell (S)"
-        placement="top"
-        arrow
-        TransitionComponent={Grow}
-      >
-        <button
-          type="button"
-          className="btn btn-sm btn-danger px-3"
-          onClick={(e) => {
-            e.stopPropagation();
-            openSellWindow(uid);
-          }}
-        >
-          Sell
-        </button>
-      </Tooltip>
-
-      <Tooltip
-        title="Analytics (A)"
-        placement="top"
-        arrow
-        TransitionComponent={Grow}
-      >
-        <button
-          type="button"
-          className="btn btn-sm btn-light border d-flex align-items-center justify-content-center"
-          style={{
-            width: "34px",
-            height: "32px",
-          }}
-        >
-          <BarChartOutlined fontSize="small" />
-        </button>
-      </Tooltip>
-
-      <Tooltip
-        title="More"
-        placement="top"
-        arrow
-        TransitionComponent={Grow}
-      >
-        <button
-          type="button"
-          className="btn btn-sm btn-light border d-flex align-items-center justify-content-center"
-          style={{
-            width: "34px",
-            height: "32px",
-          }}
-        >
-          <MoreHoriz fontSize="small" />
-        </button>
-      </Tooltip>
-
-    </div>
-  );
-};
-
 export default WatchList;

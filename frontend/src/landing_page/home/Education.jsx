@@ -1,55 +1,5 @@
+import { ArrowRight, BookOpen } from "lucide-react";
 
-import { ArrowRight } from "lucide-react";
-
-function Education() {
-  return (
-    <section className="container my-5 py-4">
-      <div className="row align-items-center g-5">
-        {/* Left Column: Illustration */}
-        <div className="col-12 col-md-6 text-center">
-          <img
-            src="media/education.svg"
-            alt="Market education illustration"
-            className="img-fluid"
-            style={{ maxHeight: "360px" , width:"70%" }}
-          />
-        </div>
-
-        {/* Right Column: Content */}
-        <div className="col-12 col-md-6">
-          <h2 className="fw-bold mb-3 display-6">
-            Free and open market education
-          </h2>
-
-          <div className="mb-4">
-            <p className="text-secondary lh-base mb-2">
-              Varsity, the largest online stock market education book in the
-              world covering everything from the basics to advanced trading.
-            </p>
-            <a
-              href="/varsity"
-              className="text-primary text-decoration-none fw-semibold d-inline-flex align-items-center gap-1"
-            >
-              Varsity <ArrowRight size={18} />
-            </a>
-          </div>
-
-          <div>
-            <p className="text-secondary lh-base mb-2">
-              TradingQ&amp;A, the most active trading and investment community in
-              India for all your market-related queries.
-            </p>
-            <a
-              href="/tradingqna"
-              className="text-primary text-decoration-none fw-semibold d-inline-flex align-items-center gap-1"
-            >
-              TradingQ&amp;A <ArrowRight size={18} />
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
+const Education = () => <section className="section-space bg-white"><div className="container"><div className="row align-items-center g-5"><div className="col-lg-6"><div className="education-visual text-center"><img src="/media/education.svg" alt="Financial market education resources" className="img-fluid" style={{maxHeight:"330px"}}/></div></div><div className="col-lg-5"><p className="section-kicker">Learn as you invest</p><h2 className="section-title mb-3">Build confidence before every decision.</h2><p className="section-copy mb-4">Explore approachable market education and thoughtful answers for your investing questions.</p><div className="d-grid gap-3"><a href="/varsity" className="content-card text-decoration-none d-flex align-items-center justify-content-between py-3"><span><BookOpen size={18} className="text-primary me-2"/><strong>Explore Varsity</strong></span><ArrowRight size={18} className="text-primary"/></a><a href="/tradingqna" className="content-card text-decoration-none d-flex align-items-center justify-content-between py-3"><strong>Visit Trading Q&amp;A</strong><ArrowRight size={18} className="text-primary"/></a></div></div></div></div></section>;
 
 export default Education;

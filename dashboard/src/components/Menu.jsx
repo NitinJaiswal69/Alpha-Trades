@@ -1,97 +1,54 @@
+import { LogOut, UserRound } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./useAuth";
+
+const links = [
+  { name: "Overview", path: "/", end: true },
+  { name: "Orders", path: "/orders" },
+  { name: "Holdings", path: "/holdings" },
+  { name: "Positions", path: "/positions" },
+  { name: "Funds", path: "/funds" },
+];
+const frontendOrigin = import.meta.env.VITE_FRONTEND_URL || "http://localhost:5173";
 
 const Menu = () => {
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
+  const email = user?.email || "Signed in";
 
   const handleLogout = async () => {
-    await logout();
-    window.location.assign(import.meta.env.VITE_FRONTEND_URL || "http://localhost:5173/login");
+    try {
+      await logout();
+    } finally {
+      window.location.assign(`${frontendOrigin.replace(/\/$/, "")}/login`);
+    }
   };
 
-  const menuItems = [
-    { name: "Dashboard", path: "/", end: true },
-    { name: "Orders", path: "/orders" },
-    { name: "Holdings", path: "/holdings" },
-    { name: "Positions", path: "/positions" },
-    { name: "Funds", path: "/funds" },
-  ];
-
   return (
-    <div className="d-flex align-items-center gap-4">
-      {/* Navigation */}
-      <ul className="navbar-nav flex-row gap-4">
-        {menuItems.map((item) => (
-          <li className="nav-item" key={item.path}>
-            <NavLink
-              to={item.path}
-              end={item.end}
-              className={({ isActive }) =>
-                `nav-link px-0 ${
-                  isActive ? "text-dark fw-medium" : "text-secondary"
-                }`
-              }
-            >
-              {item.name}
-            </NavLink>
-          </li>
+    <div className="d-flex align-items-center gap-2">
+      <nav className="dash-nav">
+        {links.map((item) => (
+          <NavLink key={item.path} to={item.path} end={item.end} className={({ isActive }) => `dash-nav-link ${isActive ? "active" : ""}`}>
+            {item.name}
+          </NavLink>
         ))}
-      </ul>
-
-      {/* Divider */}
-      <div className="vr opacity-25"></div>
-
-      {/* Profile */}
+      </nav>
       <div className="position-relative">
-        <button
-          className="btn bg-transparent border-0 d-flex align-items-center gap-2 px-0"
-          type="button"
-          onClick={() => setProfileOpen(!profileOpen)}
-        >
-          {/* Avatar */}
-          <div
-            className="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center"
-            style={{
-              width: "32px",
-              height: "32px",
-              fontSize: "12px",
-            }}
-          >
-            {(user?.name || "U").slice(0, 2).toUpperCase()}
-          </div>
-
-          <span className="small text-secondary">{user?.name || "User"}</span>
+        <button className="profile-trigger d-flex align-items-center gap-2" type="button" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <span className="avatar">{(user?.name || "U").slice(0, 2).toUpperCase()}</span>
+          <span className="profile-name small fw-semibold">{user?.name || "Account"}</span>
         </button>
-
-        {/* Dropdown */}
-        {profileOpen && (
-          <ul
-            className="dropdown-menu dropdown-menu-end show profile-dropdown"
-            style={{
-              position: "absolute",
-              right: 0,
-              top: "100%",
-              marginTop: "8px",
-            }}
-          >
-            <li>
-              <button className="dropdown-item">Profile</button>
-            </li>
-
-            <li>
-              <button className="dropdown-item">Settings</button>
-            </li>
-
-            <li>
-              <hr className="dropdown-divider" />
-            </li>
-
-            <li>
-              <button className="dropdown-item text-danger" onClick={handleLogout}>Logout</button>
-            </li>
-          </ul>
+        {open && (
+          <div className="dropdown-menu dropdown-menu-end show shadow-sm border-0 mt-2" style={{ maxWidth: "calc(100vw - 2rem)", width: "19rem" }}>
+            <div className="d-flex align-items-center gap-2 px-3 py-2 small text-secondary border-bottom" title={email}>
+              <UserRound size={14} className="flex-shrink-0" />
+              <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{email}</span>
+            </div>
+            <button className="dropdown-item text-danger d-flex align-items-center gap-2 py-2" onClick={handleLogout}>
+              <LogOut size={15} />Log out
+            </button>
+          </div>
         )}
       </div>
     </div>

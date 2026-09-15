@@ -1,93 +1,11 @@
-import OpenAccount from "../OpenAccount"
+import { CircleDollarSign } from "lucide-react";
 
-function Hero() {
-  return (
-    <div className="container">
+const features = [
+  ["/media/pricingEquity.svg", "₹0 equity delivery", "Invest for the long term without brokerage on equity delivery orders."],
+  ["/media/intradayTrades.svg", "Flat ₹20 intraday", "Simple brokerage for intraday and F&O trades, with no surprises."],
+  ["/media/pricing0.svg", "₹0 direct mutual funds", "Build a long-term portfolio without commission on direct funds."],
+];
 
-
-      <div className="row py-5 mt-5  text-center justify-content-center">
-        <div className="col-md-8">
-          <h1 className="display-5 fw-bold mb-3">
-            Simple & Transparent Pricing
-          </h1>
-
-          <p className="fs-5 text-muted mb-4">
-            Trade and invest with clear pricing, zero hidden charges, and
-            competitive brokerage on every order.
-          </p>
-        </div>
-      </div>
-
-      {/* Pricing Features */}
-      <div className="row text-center py-5 mt-4 g-5">
-
-        {/* Equity */}
-        <div className="col-lg-4 col-md-6">
-          <div className="px-4">
-            <img
-              src="media/pricingEquity.svg"
-              alt="Equity investment"
-              className="img-fluid mb-4"
-              style={{ height: "120px" }}
-            />
-
-            <h2 className="fs-4 fw-semibold mb-3">
-              ₹0 Equity Delivery
-            </h2>
-
-            <p className="text-muted lh-lg">
-              Invest in stocks for the long term with zero brokerage on
-              equity delivery orders.
-            </p>
-          </div>
-        </div>
-
-        {/* Intraday */}
-        <div className="col-lg-4 col-md-6">
-          <div className="px-4">
-            <img
-              src="media/intradayTrades.svg"
-              alt="Intraday trading"
-              className="img-fluid mb-4"
-              style={{ height: "120px" }}
-            />
-
-            <h2 className="fs-4 fw-semibold mb-3">
-              Flat ₹20 Intraday
-            </h2>
-
-            <p className="text-muted lh-lg">
-              Trade intraday and F&O with a simple flat ₹20 brokerage per
-              executed order.
-            </p>
-          </div>
-        </div>
-
-        {/* Mutual Funds */}
-        <div className="col-lg-4 col-md-6">
-          <div className="px-4">
-            <img
-              src="media/pricing0.svg"
-              alt="Mutual fund investment"
-              className="img-fluid mb-4"
-              style={{ height: "120px" }}
-            />
-
-            <h2 className="fs-4 fw-semibold mb-3">
-              ₹0 Direct Mutual Funds
-            </h2>
-
-            <p className="text-muted lh-lg">
-              Invest in direct mutual funds with zero commission and keep
-              more of your investment returns.
-            </p>
-          </div>
-        </div>
-
-      </div>
-      <OpenAccount/>
-    </div>
-  );
-}
+const Hero = () => <><section className="content-hero"><div className="container"><span className="hero-pill mb-3"><CircleDollarSign size={15}/> Simple pricing</span><h1 className="section-title mb-4">Transparent fees. No fine print.</h1><p className="content-hero-copy">Clear pricing lets you focus on your investing decisions. Know the cost before you place an order.</p></div></section><section className="section-space pt-0"><div className="container"><div className="row g-3">{features.map(([image,title,copy])=><div className="col-md-4" key={title}><article className="pricing-feature text-center"><img src={image} alt="" className="mb-4"/><h2 className="h5 fw-bold">{title}</h2><p className="section-copy small mb-0">{copy}</p></article></div>)}</div></div></section></>;
 
 export default Hero;
