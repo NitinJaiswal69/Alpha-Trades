@@ -13,12 +13,14 @@ const GeneralContext = createContext({
   closeBuyWindow: () => {},
   openSellWindow: () => {},
   closeSellWindow: () => {},
+  notifyOrderCompleted: () => {},
 });
 
 export const GeneralContextProvider = ({ children }) => {
   const [isBuyWindowOpen, setIsBuyWindowOpen] = useState(false);
   const [isSellWindowOpen, setIsSellWindowOpen] = useState(false);
   const [selectedStock, setSelectedStock] = useState(null);
+  const [portfolioVersion, setPortfolioVersion] = useState(0);
 
   const openBuyWindow = useCallback((stock) => {
     setSelectedStock(stock);
@@ -40,18 +42,24 @@ export const GeneralContextProvider = ({ children }) => {
     setSelectedStock(null);
   }, []);
 
+  const notifyOrderCompleted = useCallback(() => setPortfolioVersion((version) => version + 1), []);
+
   const contextValue = useMemo(
     () => ({
       openBuyWindow,
       closeBuyWindow,
       openSellWindow,
       closeSellWindow,
+      notifyOrderCompleted,
+      portfolioVersion,
     }),
     [
       openBuyWindow,
       closeBuyWindow,
       openSellWindow,
       closeSellWindow,
+      notifyOrderCompleted,
+      portfolioVersion,
     ]
   );
 

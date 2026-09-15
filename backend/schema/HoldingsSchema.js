@@ -10,4 +10,5 @@ const HoldingsSchema = new Schema({
   day: { type: String, required: true },
   isLoss: { type: Boolean, default: false },
 });
+HoldingsSchema.index({ userId: 1, name: 1 }, { unique: true });
 module.exports = { HoldingsSchema };

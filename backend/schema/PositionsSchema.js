@@ -43,5 +43,6 @@ const PositionsSchema = new Schema({
     required: true,
   },
 });
+PositionsSchema.index({ userId: 1, name: 1 }, { unique: true });
 
 module.exports = { PositionsSchema };

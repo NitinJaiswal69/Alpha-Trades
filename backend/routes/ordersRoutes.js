@@ -1,248 +1,104 @@
-
 const express = require("express");
-
 const { OrdersModel } = require("../model/OrdersModel");
 const { FundsModel } = require("../model/FundsModel");
 const { HoldingsModel } = require("../model/HoldingsModel");
-
+const { PositionsModel } = require("../model/PositionsModel");
 const authMiddleware = require("../auth/authMiddleware");
+const { MarketDataError, getQuote, normalizeSymbol } = require("../services/marketData");
 
 const router = express.Router();
 
-// =========================
-// CREATE NEW ORDER
-// =========================
 router.post("/newOrder", authMiddleware, async (req, res) => {
   try {
-    const { name, qty, price, mode } = req.body;
-
-    // Logged-in user's ID from JWT
+    const { name, qty, mode } = req.body;
     const userId = req.user.userId;
-
-    console.log("ORDER RECEIVED:", {
-      userId,
-      name,
-      qty,
-      price,
-      mode,
-    });
-
+    const symbol = normalizeSymbol(name);
     const quantity = Number(qty);
-    const stockPrice = Number(price);
-
-    // =========================
-    // VALIDATION
-    // =========================
-    if (
-      !name ||
-      !Number.isFinite(quantity) ||
-      !Number.isFinite(stockPrice) ||
-      quantity <= 0 ||
-      stockPrice <= 0
-    ) {
-      return res.status(400).json({
-        message: "Invalid quantity or price",
-      });
+    if (!symbol || !Number.isInteger(quantity) || quantity <= 0) {
+      return res.status(400).json({ message: "Quantity must be a positive whole number." });
     }
+    if (mode !== "BUY" && mode !== "SELL") return res.status(400).json({ message: "Invalid order mode." });
 
-    if (mode !== "BUY" && mode !== "SELL") {
-      return res.status(400).json({
-        message: "Invalid order mode",
-      });
+    let quote;
+    try {
+      quote = await getQuote(symbol);
+    } catch (error) {
+      return res.status(error instanceof MarketDataError ? error.status : 502).json({ message: error.message || "Unable to verify the current market price." });
     }
-
+    const stockPrice = quote.price;
     const totalValue = quantity * stockPrice;
+    const funds = await FundsModel.findOne({ userId });
+    if (!funds) return res.status(400).json({ message: "Funds account not found." });
 
-    // =========================
-    // FIND USER'S FUNDS
-    // =========================
-    const funds = await FundsModel.findOne({
-      userId: userId,
-    });
+    const holding = await HoldingsModel.findOne({ userId, name: symbol });
+    let resultingQuantity;
+    let resultingAverage;
 
-    if (!funds) {
-      return res.status(400).json({
-        message: "Funds account not found",
-      });
-    }
-
-    // ==================================================
-    // BUY
-    // ==================================================
     if (mode === "BUY") {
       if (totalValue > Number(funds.availableCash)) {
-        return res.status(400).json({
-          message: `Insufficient funds. Available cash: ₹${Number(
-            funds.availableCash
-          ).toFixed(2)}`,
-        });
+        return res.status(400).json({ message: `Insufficient funds. Available cash: ₹${Number(funds.availableCash).toFixed(2)}` });
       }
-
-      // Find holding belonging to THIS USER
-      const existingHolding = await HoldingsModel.findOne({
-        userId: userId,
-        name: name,
-      });
-
-      // -----------------------------------------------
-      // EXISTING HOLDING
-      // -----------------------------------------------
-      if (existingHolding) {
-        const oldQty = Number(existingHolding.qty);
-        const oldAvg = Number(existingHolding.avg);
-
-        const newQty = oldQty + quantity;
-
-        const newAvg =
-          (oldQty * oldAvg + quantity * stockPrice) / newQty;
-
-        existingHolding.qty = newQty;
-        existingHolding.avg = newAvg;
-        existingHolding.price = stockPrice;
-
-        await existingHolding.save();
-      }
-
-      // -----------------------------------------------
-      // NEW HOLDING
-      // -----------------------------------------------
-      else {
-        const newHolding = new HoldingsModel({
-          userId: userId,
-          name: name,
-          qty: quantity,
-          avg: stockPrice,
-          price: stockPrice,
-          net: "0%",
-          day: "0%",
-          isLoss: false,
-        });
-
-        await newHolding.save();
-      }
-
-      // Deduct money from THIS USER'S funds
-      funds.availableCash =
-        Number(funds.availableCash) - totalValue;
-
-      await funds.save();
-    }
-
-    // ==================================================
-    // SELL
-    // ==================================================
-    else if (mode === "SELL") {
-      console.log("SELL REQUEST");
-
-      // Find holding belonging to THIS USER
-      const existingHolding = await HoldingsModel.findOne({
-        userId: userId,
-        name: name,
-      });
-
-      // -----------------------------------------------
-      // STOCK DOES NOT EXIST
-      // -----------------------------------------------
-      if (!existingHolding) {
-        console.log("NO HOLDING FOUND");
-
-        return res.status(400).json({
-          message: `You don't own any ${name} shares`,
-        });
-      }
-
-      const ownedQuantity = Number(existingHolding.qty);
-
-      console.log("OWNED:", ownedQuantity);
-      console.log("REQUESTED SELL:", quantity);
-
-      // -----------------------------------------------
-      // SELL MORE THAN OWNED
-      // -----------------------------------------------
-      if (quantity > ownedQuantity) {
-        console.log("SELL REJECTED");
-
-        return res.status(400).json({
-          message: `You only have ${ownedQuantity} shares of ${name}`,
-        });
-      }
-
-      // -----------------------------------------------
-      // SELL IS VALID
-      // -----------------------------------------------
-      const remainingQuantity = ownedQuantity - quantity;
-
-      if (remainingQuantity === 0) {
-        await HoldingsModel.deleteOne({
-          _id: existingHolding._id,
-          userId: userId,
-        });
+      if (holding) {
+        const oldQuantity = Number(holding.qty);
+        resultingQuantity = oldQuantity + quantity;
+        resultingAverage = ((oldQuantity * Number(holding.avg)) + totalValue) / resultingQuantity;
+        holding.qty = resultingQuantity;
+        holding.avg = resultingAverage;
+        holding.price = stockPrice;
+        holding.day = quote.changePercent || "0%";
+        holding.isLoss = Number(quote.change) < 0;
+        await holding.save();
       } else {
-        existingHolding.qty = remainingQuantity;
-
-        await existingHolding.save();
+        resultingQuantity = quantity;
+        resultingAverage = stockPrice;
+        await HoldingsModel.create({ userId, name: symbol, qty: quantity, avg: stockPrice, price: stockPrice, net: "0%", day: quote.changePercent || "0%", isLoss: Number(quote.change) < 0 });
       }
-
-      // Add money to THIS USER'S funds
-      funds.availableCash =
-        Number(funds.availableCash) + totalValue;
-
+      funds.availableCash = Number(funds.availableCash) - totalValue;
       await funds.save();
-
-      console.log(
-        `SELL SUCCESS: ${quantity} ${name}, remaining: ${remainingQuantity}`
+      await PositionsModel.findOneAndUpdate(
+        { userId, name: symbol },
+        { $set: { product: "CNC", qty: resultingQuantity, avg: resultingAverage, price: stockPrice, net: "0%", day: quote.changePercent || "0%", isLoss: Number(quote.change) < 0 }, $setOnInsert: { userId, name: symbol } },
+        { upsert: true, new: true, runValidators: true },
+      );
+    } else {
+      if (!holding) return res.status(400).json({ message: `You don't own any ${symbol} shares.` });
+      const ownedQuantity = Number(holding.qty);
+      if (quantity > ownedQuantity) return res.status(400).json({ message: `You only have ${ownedQuantity} shares of ${symbol}.` });
+      resultingQuantity = ownedQuantity - quantity;
+      if (resultingQuantity === 0) await HoldingsModel.deleteOne({ _id: holding._id, userId });
+      else {
+        holding.qty = resultingQuantity;
+        holding.price = stockPrice;
+        holding.day = quote.changePercent || "0%";
+        holding.isLoss = Number(quote.change) < 0;
+        await holding.save();
+      }
+      funds.availableCash = Number(funds.availableCash) + totalValue;
+      await funds.save();
+      if (resultingQuantity === 0) await PositionsModel.deleteOne({ userId, name: symbol });
+      else await PositionsModel.findOneAndUpdate(
+        { userId, name: symbol },
+        { $set: { product: "CNC", qty: resultingQuantity, avg: Number(holding.avg), price: stockPrice, net: "0%", day: quote.changePercent || "0%", isLoss: Number(quote.change) < 0 }, $setOnInsert: { userId, name: symbol } },
+        { upsert: true, runValidators: true },
       );
     }
 
-    // ==================================================
-    // SAVE ORDER
-    // ==================================================
-    const newOrder = new OrdersModel({
-      userId: userId,
-      name: name,
-      qty: quantity,
-      price: stockPrice,
-      mode: mode,
-    });
-
-    const order = await newOrder.save();
-
-    return res.status(201).json({
-      message: `${mode} order placed successfully`,
-      order: order,
-      availableCash: funds.availableCash,
-    });
-
+    const order = await OrdersModel.create({ userId, name: symbol, qty: quantity, price: stockPrice, mode });
+    return res.status(201).json({ message: `${mode} order placed successfully`, order, availableCash: funds.availableCash, executionPrice: stockPrice });
   } catch (error) {
     console.error("ERROR CREATING ORDER:", error);
-
-    return res.status(500).json({
-      message: "Error creating order",
-    });
+    return res.status(500).json({ message: "Error creating order." });
   }
 });
 
-// =========================
-// GET USER'S ORDERS
-// =========================
 router.get("/allOrders", authMiddleware, async (req, res) => {
   try {
-    const userId = req.user.userId;
-
-    const orders = await OrdersModel.find({
-      userId: userId,
-    });
-
+    const orders = await OrdersModel.find({ userId: req.user.userId }).sort({ createdAt: -1 });
     return res.status(200).json(orders);
-
   } catch (error) {
     console.error("Error fetching orders:", error);
-
-    return res.status(500).json({
-      message: "Error fetching orders",
-    });
+    return res.status(500).json({ message: "Error fetching orders." });
   }
 });
 
 module.exports = router;
-

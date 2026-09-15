@@ -1,13 +1,15 @@
 import { ChartNoAxesCombined } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import api from "../../api/api";
 import { DashboardLoading } from "./Summary";
 import { VerticalGraph } from "../components/VerticalGraph";
+import GeneralContext from "../components/GeneralContext";
 
 const currency = (value) =>
     `₹${Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const Holdings = () => {
+    const { portfolioVersion } = useContext(GeneralContext);
     const [holdings, setHoldings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -44,18 +46,19 @@ const Holdings = () => {
                 ),
             )
             .finally(() => setLoading(false));
-    }, []);
+    }, [portfolioVersion]);
 
     const totals = useMemo(() => {
         const investment = holdings.reduce(
             (sum, item) => sum + Number(item.avg || 0) * Number(item.qty || 0),
             0,
         );
-        const value = holdings.reduce(
-            (sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0),
+        const hasUnavailablePrice = holdings.some((item) => !Number.isFinite(Number(item.price)) || Number(item.price) <= 0);
+        const value = hasUnavailablePrice ? null : holdings.reduce(
+            (sum, item) => sum + Number(item.price) * Number(item.qty || 0),
             0,
         );
-        return { investment, value, pnl: value - investment };
+        return { investment, value, pnl: value === null ? null : value - investment };
     }, [holdings]);
     if (loading) return <DashboardLoading />;
     if (error)
@@ -69,11 +72,11 @@ const Holdings = () => {
             />
             <div className="row g-3 mb-4">
                 <Stat label="Invested value" value={currency(totals.investment)} />
-                <Stat label="Current value" value={currency(totals.value)} />
+                <Stat label="Current value" value={totals.value === null ? "Live quote unavailable" : currency(totals.value)} />
                 <Stat
                     label="Overall P&amp;L"
-                    value={`${totals.pnl >= 0 ? "+" : ""}${currency(totals.pnl)}`}
-                    className={totals.pnl >= 0 ? "positive" : "negative"}
+                    value={totals.pnl === null ? "—" : `${totals.pnl >= 0 ? "+" : ""}${currency(totals.pnl)}`}
+                    className={totals.pnl === null ? "" : totals.pnl >= 0 ? "positive" : "negative"}
                 />
             </div>
             <section className="dashboard-panel table-wrap">
@@ -95,18 +98,18 @@ const Holdings = () => {
                         <tbody>
                             {holdings.map((stock) => {
                                 const qty = Number(stock.qty || 0);
-                                const current = qty * Number(stock.price || 0);
-                                const pnl = current - qty * Number(stock.avg || 0);
+                                const hasPrice = Number.isFinite(Number(stock.price)) && Number(stock.price) > 0;
+                                const current = hasPrice ? qty * Number(stock.price) : null;
+                                const pnl = current === null ? null : current - qty * Number(stock.avg || 0);
                                 return (
                                     <tr key={stock._id}>
                                         <td className="fw-bold">{stock.name}</td>
                                         <td>{qty}</td>
                                         <td>{currency(stock.avg)}</td>
-                                        <td>{currency(stock.price)}</td>
-                                        <td>{currency(current)}</td>
-                                        <td className={pnl >= 0 ? "positive" : "negative"}>
-                                            {pnl >= 0 ? "+" : ""}
-                                            {currency(pnl)}
+                                        <td title={stock.marketError || ""}>{hasPrice ? currency(stock.price) : "Live quote unavailable"}</td>
+                                        <td>{current === null ? "—" : currency(current)}</td>
+                                        <td className={pnl === null ? "" : pnl >= 0 ? "positive" : "negative"}>
+                                            {pnl === null ? "—" : <>{pnl >= 0 ? "+" : ""}{currency(pnl)}</>}
                                         </td>
                                         <td className={stock.isLoss ? "negative" : "positive"}>
                                             {stock.day || "0%"}

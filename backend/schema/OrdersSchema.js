@@ -21,6 +21,6 @@ const OrdersSchema = new Schema({
         type : String,
         required : true,
     }
-})
+}, { timestamps: true })
 
 module.exports = { OrdersSchema }
