@@ -23,9 +23,16 @@ const url = process.env.MONGO_URL;
 app.use(express.json());
 app.use(cookieParser());
 
-const allowedOrigins = (process.env.CLIENT_ORIGINS || "http://localhost:5173,http://localhost:5174")
+const defaultAllowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "https://alpha-trades-seven.vercel.app",
+];
+const configuredOrigins = (process.env.CLIENT_ORIGINS || "")
   .split(",")
-  .map((origin) => origin.trim());
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const allowedOrigins = [...new Set([...defaultAllowedOrigins, ...configuredOrigins])];
 
 app.use(cors({
   origin(origin, callback) {
