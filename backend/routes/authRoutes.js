@@ -2,7 +2,6 @@ const authMiddleware = require("../auth/authMiddleware");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
 const jwt = require("jsonwebtoken");
 
 const { UserModel } = require("../model/UserModel");
@@ -13,13 +12,28 @@ const router = express.Router();
 // EMAIL CONFIGURATION
 // =========================
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+const sendOtpEmail = async ({ to, subject, text }) => {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+
+  if (!apiKey || !from)
+    throw new Error("Email delivery is not configured.");
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ from, to: [to], subject, text }),
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  if (!response.ok) {
+    console.error("Email API rejected the request:", await response.text());
+    throw new Error("Unable to send the verification email.");
+  }
+};
 
 // =========================
 // SIGNUP
@@ -102,8 +116,7 @@ router.post("/signup", async (req, res) => {
     // SEND OTP EMAIL
     // =========================
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
+    await sendOtpEmail({
       to: normalizedEmail,
       subject: "Trading App - Email Verification OTP",
       text: `Your OTP is ${otp}. This OTP will expire in 5 minutes.`,
@@ -292,8 +305,7 @@ router.post("/login", async (req, res) => {
     // SEND LOGIN OTP
     // =========================
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
+    await sendOtpEmail({
       to: normalizedEmail,
       subject: "Trading App - Login OTP",
       text: `Your login OTP is ${otp}. This OTP will expire in 5 minutes.`,
