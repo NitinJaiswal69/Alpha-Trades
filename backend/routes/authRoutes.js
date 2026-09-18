@@ -68,15 +68,10 @@ router.post("/signup", async (req, res) => {
     // HASH OTP
     // =========================
 
-    const otpHash = crypto
-      .createHash("sha256")
-      .update(otp)
-      .digest("hex");
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
 
     // OTP expires after 5 minutes
-    const otpExpiryAt = new Date(
-      Date.now() + 5 * 60 * 1000
-    );
+    const otpExpiryAt = new Date(Date.now() + 5 * 60 * 1000);
 
     // =========================
     // CREATE USER
@@ -164,10 +159,7 @@ router.post("/verify-otp", async (req, res) => {
     }
 
     // Hash entered OTP
-    const otpHash = crypto
-      .createHash("sha256")
-      .update(otp)
-      .digest("hex");
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
 
     // Compare OTP
     if (otpHash !== user.otpHash) {
@@ -188,11 +180,9 @@ router.post("/verify-otp", async (req, res) => {
 
     await user.save();
 
-    const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" },
-    );
+    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    });
 
     res.cookie("token", token, {
       httpOnly: true,
@@ -255,10 +245,7 @@ router.post("/login", async (req, res) => {
     }
 
     // Check password
-    const isPasswordValid = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -278,15 +265,10 @@ router.post("/login", async (req, res) => {
     // HASH OTP
     // =========================
 
-    const otpHash = crypto
-      .createHash("sha256")
-      .update(otp)
-      .digest("hex");
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
 
     // OTP expires in 5 minutes
-    const otpExpiryAt = new Date(
-      Date.now() + 5 * 60 * 1000
-    );
+    const otpExpiryAt = new Date(Date.now() + 5 * 60 * 1000);
 
     // Save OTP
     user.otpHash = otpHash;
@@ -359,10 +341,7 @@ router.post("/verify-login-otp", async (req, res) => {
     }
 
     // Hash entered OTP
-    const otpHash = crypto
-      .createHash("sha256")
-      .update(otp)
-      .digest("hex");
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
 
     // Compare OTP
     if (otpHash !== user.otpHash) {
@@ -390,7 +369,7 @@ router.post("/verify-login-otp", async (req, res) => {
       process.env.JWT_SECRET,
       {
         expiresIn: "1h",
-      }
+      },
     );
 
     // =========================
@@ -419,7 +398,6 @@ router.post("/verify-login-otp", async (req, res) => {
         email: user.email,
       },
     });
-
   } catch (error) {
     console.error("Login OTP verification error:", error);
 
@@ -431,8 +409,9 @@ router.post("/verify-login-otp", async (req, res) => {
 
 router.get("/me", authMiddleware, async (req, res) => {
   try {
-    const user = await UserModel.findById(req.user.userId)
-      .select("-password -otpHash -otpExpiryAt");
+    const user = await UserModel.findById(req.user.userId).select(
+      "-password -otpHash -otpExpiryAt",
+    );
 
     if (!user) {
       return res.status(404).json({
@@ -449,7 +428,6 @@ router.get("/me", authMiddleware, async (req, res) => {
         isVerified: user.isVerified,
       },
     });
-
   } catch (error) {
     console.error("Me route error:", error);
 
@@ -466,15 +444,14 @@ router.post("/logout", authMiddleware, (req, res) => {
   try {
     res.clearCookie("token", {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: true,
+      sameSite: "none",
       path: "/",
     });
 
     return res.status(200).json({
       message: "Logout successful",
     });
-
   } catch (error) {
     console.error("Logout error:", error);
 
@@ -484,7 +461,4 @@ router.post("/logout", authMiddleware, (req, res) => {
   }
 });
 
-
-
 module.exports = router;
-
