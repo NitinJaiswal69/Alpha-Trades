@@ -44,7 +44,7 @@ router.post("/signup", async (req, res) => {
       email: normalizedEmail,
     });
 
-    if (existingUser) {
+    if (existingUser?.isVerified) {
       return res.status(409).json({
         message: "User already exists",
       });
@@ -77,14 +77,26 @@ router.post("/signup", async (req, res) => {
     // CREATE USER
     // =========================
 
-    const user = await UserModel.create({
-      name,
-      email: normalizedEmail,
-      password: hashedPassword,
-      otpHash,
-      otpExpiryAt,
-      isVerified: false,
-    });
+    const user = existingUser
+      ? await UserModel.findByIdAndUpdate(
+          existingUser._id,
+          {
+            name,
+            password: hashedPassword,
+            otpHash,
+            otpExpiryAt,
+            isVerified: false,
+          },
+          { new: true },
+        )
+      : await UserModel.create({
+          name,
+          email: normalizedEmail,
+          password: hashedPassword,
+          otpHash,
+          otpExpiryAt,
+          isVerified: false,
+        });
 
     // =========================
     // SEND OTP EMAIL
