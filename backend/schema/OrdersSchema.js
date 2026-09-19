@@ -1,7 +1,6 @@
 const { Schema } = require("mongoose");
 
 const OrdersSchema = new Schema({
-    // User who placed this order 
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, },
     name: {
         type :String,

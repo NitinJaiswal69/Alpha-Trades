@@ -1,10 +1,8 @@
 import { Bird, BotMessageSquare, Play, MessageCircleMore } from "lucide-react";
 
 function Footer() {
-  // Reusable Link Class
   const linkClass = "text-secondary text-decoration-none";
 
-  // Navigation Link Data Sets
   const companyLinks = [
     { label: "About", href: "/about" },
     { label: "Products", href: "/products" },
@@ -54,9 +52,7 @@ function Footer() {
   return (
     <footer className="footer-modern mt-0">
       <div className="container py-5">
-        {/* Navigation Links Grid */}
         <div className="row g-4 mb-5">
-          {/* Logo & Copyright Column */}
           <div className="col-12 col-md-3">
             <div className="d-flex align-items-center gap-2 mb-3 text-white"><span className="brand-mark bg-white text-dark">A</span><span className="brand-name">Alpha</span></div>
             <p className="text-secondary small mb-0">
@@ -86,7 +82,6 @@ function Footer() {
             </div>
           </div>
 
-          {/* Company Column */}
           <div className="col-6 col-md-3">
             <h6 className="fw-bold mb-3 text-white">Company</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 small">
@@ -100,7 +95,6 @@ function Footer() {
             </ul>
           </div>
 
-          {/* Support Column */}
           <div className="col-6 col-md-3">
             <h6 className="fw-bold mb-3 text-white">Support</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 small">
@@ -114,7 +108,6 @@ function Footer() {
             </ul>
           </div>
 
-          {/* Account Column */}
           <div className="col-6 col-md-3">
             <h6 className="fw-bold mb-3 text-white">Account</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 small">
@@ -129,7 +122,6 @@ function Footer() {
           </div>
         </div>
 
-        {/* Regulatory Disclaimers */}
         <div className="text-muted small my-4 lh-sm">
           <p className="mb-2">
             Alpha Broking Ltd.: Member of{" "}
@@ -330,7 +322,6 @@ function Footer() {
           </p>
         </div>
 
-        {/* Bottom Horizontal Quick Links */}
         <div className="pt-3 border-top d-flex flex-wrap justify-content-center gap-3 gap-md-4 small">
           {bottomQuickLinks.map((item) => (
             <a key={item.href} href={item.href} className={linkClass}>

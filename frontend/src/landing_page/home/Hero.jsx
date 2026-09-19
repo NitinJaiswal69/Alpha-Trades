@@ -14,15 +14,15 @@ const Hero = () => (
             One calm, secure space to invest, track your portfolio, and act on
             the opportunities that matter to you.
           </p>
-          <div className="d-flex flex-wrap gap-3 fade-up delay-2">
+          <div className="hero-actions d-flex flex-wrap fade-up delay-2">
             <Link
-              className="btn btn-primary auth-submit px-4 d-inline-flex align-items-center gap-2"
+              className="btn btn-primary auth-submit hero-action d-inline-flex align-items-center gap-2"
               to="/signup"
             >
               Start investing <ArrowRight size={17} />
             </Link>
             <Link
-              className="btn btn-light border auth-submit px-4"
+              className="btn btn-light border auth-submit hero-action hero-secondary-action"
               to="/product"
             >
               Explore products

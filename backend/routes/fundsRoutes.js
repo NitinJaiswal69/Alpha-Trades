@@ -6,15 +6,10 @@ const authMiddleware = require("../auth/authMiddleware");
 
 const router = express.Router();
 
-// =========================
-// ADD FUNDS
-// =========================
 router.post("/addFunds", authMiddleware, async (req, res) => {
   try {
-    // Get logged-in user's ID from JWT
     const userId = req.user.userId;
 
-    // Check if THIS USER already has a funds account
     let funds = await FundsModel.findOne({
       userId: userId,
     });
@@ -26,7 +21,6 @@ router.post("/addFunds", authMiddleware, async (req, res) => {
       });
     }
 
-    // Create funds account for THIS USER
     funds = new FundsModel({
       userId: userId,
 
@@ -55,14 +49,10 @@ router.post("/addFunds", authMiddleware, async (req, res) => {
   }
 });
 
-// =========================
-// GET FUNDS
-// =========================
 router.get("/allFunds", authMiddleware, async (req, res) => {
   try {
     const userId = req.user.userId;
 
-    // Get ONLY logged-in user's funds
     const funds = await FundsModel.findOne({
       userId: userId,
     });

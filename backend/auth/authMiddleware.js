@@ -8,23 +8,19 @@ const authMiddleware = (req, res, next) => {
       : null;
     const token = bearerToken || req.cookies.token;
 
-    // No token
     if (!token) {
       return res.status(401).json({
         message: "Authentication required",
       });
     }
 
-    // Verify JWT
     const decoded = jwt.verify(
       token,
       process.env.JWT_SECRET
     );
 
-    // Store decoded user information
     req.user = decoded;
 
-    // Continue to route
     next();
 
   } catch (error) {

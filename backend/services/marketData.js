@@ -1,6 +1,4 @@
 const quotes = new Map();
-// Alpha Vantage's standard plan has a small daily request quota. Reuse a verified
-// quote throughout the trading day instead of spending quota on every page visit.
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 class MarketDataError extends Error {

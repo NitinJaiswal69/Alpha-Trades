@@ -1,7 +1,6 @@
 const { Schema } = require("mongoose");
 
 const PositionsSchema = new Schema({
-  // User who owns this position 
   userId: { type: Schema.Types.ObjectId, ref: "User", required: true, },
   product: {
     type: String,

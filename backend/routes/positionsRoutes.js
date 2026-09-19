@@ -6,15 +6,10 @@ const { getQuote } = require("../services/marketData");
 
 const router = express.Router();
 
-// =========================
-// GET USER'S POSITIONS
-// =========================
 router.get("/allPositions", authMiddleware, async (req, res) => {
   try {
-    // Get logged-in user's ID from JWT
     const userId = req.user.userId;
 
-    // Get only this user's positions
     const positions = await PositionsModel.find({
       userId: userId,
     });

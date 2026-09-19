@@ -207,6 +207,24 @@ body {
   border-top: 0;
   border-left: 0;
   box-shadow: none;
+  height: calc(100vh - 72px);
+  display: flex;
+  flex-direction: column;
+}
+.watchlist-items {
+  min-height: 0;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.watchlist-chart {
+  flex: 0 0 auto;
+  min-height: 13rem;
+  padding: 0.85rem 1rem 1rem;
+  border-top: 1px solid var(--dash-line);
+  background: var(--dash-surface);
+}
+.watchlist-chart canvas {
+  max-height: 10.5rem;
 }
 .watchlist-search {
   border: 0;
@@ -389,8 +407,14 @@ body {
     border-bottom: 1px solid var(--dash-line);
   }
   .watchlist-card {
+    height: auto;
+    max-height: none;
+  }
+  .watchlist-items {
     max-height: 250px;
-    overflow-y: auto;
+  }
+  .watchlist-chart {
+    min-height: 0;
   }
   .dashboard-main {
     padding: 1.5rem 1rem;

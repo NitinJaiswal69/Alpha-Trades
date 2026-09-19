@@ -1,6 +1,5 @@
 const { Schema } = require("mongoose");
 const HoldingsSchema = new Schema({
-  // Which user owns this holding
   userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
   name: { type: String, required: true },
   qty: { type: Number, required: true },

@@ -90,12 +90,24 @@ const WatchList = () => {
       {errors.market && (
         <p className="px-3 text-danger small mb-2">{errors.market}</p>
       )}
-      <ul className="list-group list-group-flush">
+      <ul className="list-group list-group-flush watchlist-items">
         {stocks.map((stock) => (
           <WatchListItem key={stock.name} stock={stock} />
         ))}
       </ul>
-      {chartData.labels.length > 0 && <DoughnutChart data={chartData} />}
+      <div className="watchlist-chart">
+        <div className="d-flex align-items-center justify-content-between mb-2">
+          <span className="small fw-bold">Price distribution</span>
+          <span className="small text-secondary">Live data</span>
+        </div>
+        {chartData.labels.length > 0 ? (
+          <DoughnutChart data={chartData} />
+        ) : (
+          <p className="small text-secondary mb-0">
+            Live prices are unavailable while the quote limit is reached.
+          </p>
+        )}
+      </div>
     </section>
   );
 };

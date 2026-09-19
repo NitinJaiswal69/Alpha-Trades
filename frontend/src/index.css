@@ -107,6 +107,18 @@ a {
   line-height: 1.7;
   max-width: 32rem;
 }
+.hero-actions {
+  gap: 1.25rem;
+}
+.hero-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1.5rem;
+}
+.hero-secondary-action {
+  min-width: 13.5rem;
+}
 .hero-visual {
   position: relative;
   isolation: isolate;
