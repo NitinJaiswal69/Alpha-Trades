@@ -8,6 +8,7 @@ const { UserModel } = require("../model/UserModel");
 
 const router = express.Router();
 
+class EmailDeliveryError extends Error {}
 
 const sendOtpEmail = async ({ to, subject, text }) => {
   const apiKey = process.env.RESEND_API_KEY;
@@ -28,7 +29,9 @@ const sendOtpEmail = async ({ to, subject, text }) => {
 
   if (!response.ok) {
     console.error("Email API rejected the request:", await response.text());
-    throw new Error("Unable to send the verification email.");
+    throw new EmailDeliveryError(
+      "Unable to send the verification email. Verify your Resend sending domain and try again.",
+    );
   }
 };
 
@@ -109,8 +112,11 @@ router.post("/signup", async (req, res) => {
   } catch (error) {
     console.error("Signup error:", error);
 
-    return res.status(500).json({
-      message: "Server error",
+    return res.status(error instanceof EmailDeliveryError ? 502 : 500).json({
+      message:
+        error instanceof EmailDeliveryError
+          ? error.message
+          : "Unable to create your account. Please try again.",
     });
   }
 });
