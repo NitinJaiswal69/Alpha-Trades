@@ -18,14 +18,6 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    otpHash: {
-      type: String,
-      default: null,
-    },
-    otpExpiryAt: {
-      type: Date,
-      default: null,
-    },
   },
   {
     timestamps: true,

@@ -336,12 +336,6 @@ a {
   animation: reveal 0.25s both ease-out;
   border-radius: 0.7rem;
 }
-.otp-input {
-  font-size: 1.6rem;
-  font-weight: 750;
-  letter-spacing: 0.65rem;
-  text-indent: 0.65rem;
-}
 .password-toggle {
   position: absolute;
   right: 0.65rem;

@@ -41,7 +41,7 @@ const Hero = () => (
             </div>
             <div className="col hero-stat">
               <strong>Secure</strong>
-              <small className="d-block text-secondary">OTP login</small>
+              <small className="d-block text-secondary">Secure login</small>
             </div>
           </div>
         </div>

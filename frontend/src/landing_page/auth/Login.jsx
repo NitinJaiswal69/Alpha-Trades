@@ -1,11 +1,10 @@
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import api from "../../api/api";
 import AuthCard from "./AuthCard";
 
 const Login = () => {
-  const navigate = useNavigate();
   const location = useLocation();
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
@@ -20,10 +19,12 @@ const Login = () => {
     setLoading(true);
     setError("");
     try {
-      await api.post("/auth/login", formData);
-      navigate("/verify-login-otp", {
-        state: { email: formData.email.trim() },
-      });
+      const response = await api.post("/auth/login", formData);
+      const dashboardUrl = new URL(
+        import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5174/",
+      );
+      dashboardUrl.hash = new URLSearchParams({ token: response.data.token }).toString();
+      window.location.assign(dashboardUrl.href);
     } catch (requestError) {
       setError(
         requestError.response?.data?.message || "Unable to start login.",
@@ -97,7 +98,7 @@ const Login = () => {
           {loading ? (
             <>
               <LoaderCircle className="me-2 spin" size={17} />
-              Sending verification code…
+              Signing in…
             </>
           ) : (
             "Continue"
