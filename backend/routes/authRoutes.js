@@ -218,6 +218,7 @@ router.post("/verify-otp", async (req, res) => {
 
     return res.status(200).json({
       message: "Email verified and logged in successfully",
+      token,
       user: {
         id: user._id,
         name: user.name,
@@ -416,6 +417,7 @@ router.post("/verify-login-otp", async (req, res) => {
 
     return res.status(200).json({
       message: "Login successful",
+      token,
       user: {
         id: user._id,
         name: user.name,

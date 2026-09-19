@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import api from "../../api/api";
+import api, { clearDashboardToken } from "../../api/api";
 import AuthStore from "./authStore";
 
 export const AuthProvider = ({ children }) => {
@@ -26,7 +26,10 @@ export const AuthProvider = ({ children }) => {
     try {
       await api.post("/auth/logout");
       setUser(null);
-    } finally { setUser(null); }
+    } finally {
+      clearDashboardToken();
+      setUser(null);
+    }
   };
 
   return (

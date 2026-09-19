@@ -26,11 +26,13 @@ const VerifyOtp = ({ login }) => {
     setLoading(true);
     setError("");
     try {
-      await api.post(login ? "/auth/verify-login-otp" : "/auth/verify-otp", {
+      const response = await api.post(login ? "/auth/verify-login-otp" : "/auth/verify-otp", {
         email,
         otp,
       });
-      window.location.assign(dashboardUrl);
+      const redirectUrl = new URL(dashboardUrl);
+      redirectUrl.hash = new URLSearchParams({ token: response.data.token }).toString();
+      window.location.assign(redirectUrl.href);
     } catch (requestError) {
       setError(
         requestError.response?.data?.message || "OTP verification failed.",

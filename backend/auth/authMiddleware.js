@@ -2,8 +2,11 @@ const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
   try {
-    // Get JWT from cookie
-    const token = req.cookies.token;
+    const authorization = req.get("authorization");
+    const bearerToken = authorization?.startsWith("Bearer ")
+      ? authorization.slice(7)
+      : null;
+    const token = bearerToken || req.cookies.token;
 
     // No token
     if (!token) {
