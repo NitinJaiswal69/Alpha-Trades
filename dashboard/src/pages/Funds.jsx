@@ -99,7 +99,7 @@ const Funds = () => {
             </p>
           </div>
         </div>
-        <div className="row g-0">
+        <div className="row gx-md-5">
           {[
             ["Funds added", funds.payin],
             ["SPAN", funds.span],
@@ -109,12 +109,11 @@ const Funds = () => {
             ["Liquid collateral", funds.collateralLiquid],
             ["Equity collateral", funds.collateralEquity],
           ].map(([label, value]) => (
-            <div
-              className="col-md-6 py-3 border-top d-flex justify-content-between"
-              key={label}
-            >
-              <span className="text-secondary">{label}</span>
-              <strong>{money(value)}</strong>
+            <div className="col-12 col-md-6" key={label}>
+              <div className="funds-breakdown-item">
+                <span>{label}</span>
+                <strong>{money(value)}</strong>
+              </div>
             </div>
           ))}
         </div>

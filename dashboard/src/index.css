@@ -8,6 +8,25 @@
   --dash-profit: #16835a;
   --dash-loss: #d7475a;
 }
+
+.funds-breakdown-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.4rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--dash-line);
+}
+
+.funds-breakdown-item span {
+  color: var(--dash-muted);
+}
+
+.funds-breakdown-item strong {
+  margin-left: auto;
+  color: var(--dash-ink);
+  white-space: nowrap;
+}
 * {
   box-sizing: border-box;
 }
