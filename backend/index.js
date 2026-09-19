@@ -26,17 +26,27 @@ app.use(cookieParser());
 const defaultAllowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
-  "https://alpha-trades-seven.vercel.app",
+  "https://alpha-trades-alpha.vercel.app",
+  "https://dashboard-flame-nine-23.vercel.app",
 ];
 const configuredOrigins = (process.env.CLIENT_ORIGINS || "")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
 const allowedOrigins = [...new Set([...defaultAllowedOrigins, ...configuredOrigins])];
+const vercelDeploymentOrigin =
+  /^https:\/\/(?:alpha-trades|dashboard)-[a-z0-9-]+-nitinjaiswal69\.vercel\.app$/i;
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      vercelDeploymentOrigin.test(origin)
+    ) {
+      return callback(null, true);
+    }
+    console.warn(`Blocked CORS origin: ${origin}`);
     return callback(new Error("Origin not allowed by CORS"));
   },
   credentials: true,
