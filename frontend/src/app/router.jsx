@@ -8,7 +8,7 @@ import Pricing from "../landing_page/pricing/Pricing";
 import Support from "../landing_page/support/Support";
 import NotFound from "../landing_page/NotFound";
 import Login from "../landing_page/auth/Login";
-import { VerifyLoginOtp, VerifySignupOtp } from "../landing_page/auth/VerifyOtp";
+import { VerifyLoginOtp } from "../landing_page/auth/VerifyOtp";
 
 const router = createBrowserRouter([
   {
@@ -49,7 +49,6 @@ const router = createBrowserRouter([
       element:<Signup/>,
     },
     { path: "/login", element: <Login /> },
-    { path: "/verify-signup-otp", element: <VerifySignupOtp /> },
     { path: "/verify-login-otp", element: <VerifyLoginOtp /> },
 ]);
 

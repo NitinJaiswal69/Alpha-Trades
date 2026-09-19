@@ -39,164 +39,59 @@ const sendOtpEmail = async ({ to, subject, text }) => {
 router.post("/signup", async (req, res) => {
   try {
     const { name, email, password } = req.body;
+    const normalizedName = String(name || "").trim();
+    const normalizedEmail = String(email || "").trim().toLowerCase();
 
-    if (!name || !email || !password) {
+    if (!normalizedName || !normalizedEmail || !password) {
       return res.status(400).json({
         message: "Name, email and password are required",
       });
     }
 
-    const normalizedEmail = email.toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: "Enter a valid email address" });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: "Password must be at least 8 characters long",
+      });
+    }
 
     const existingUser = await UserModel.findOne({
       email: normalizedEmail,
     });
 
-    if (existingUser?.isVerified) {
+    if (existingUser) {
       return res.status(409).json({
         message: "User already exists",
       });
     }
 
-
     const hashedPassword = await bcrypt.hash(password, 10);
 
-
-    const otp = crypto.randomInt(100000, 1000000).toString();
-
-    console.log("Generated OTP:", otp);
-
-
-    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
-
-    const otpExpiryAt = new Date(Date.now() + 5 * 60 * 1000);
-
-
-    const user = existingUser
-      ? await UserModel.findByIdAndUpdate(
-          existingUser._id,
-          {
-            name,
-            password: hashedPassword,
-            otpHash,
-            otpExpiryAt,
-            isVerified: false,
-          },
-          { new: true },
-        )
-      : await UserModel.create({
-          name,
-          email: normalizedEmail,
-          password: hashedPassword,
-          otpHash,
-          otpExpiryAt,
-          isVerified: false,
-        });
-
-
-    await sendOtpEmail({
-      to: normalizedEmail,
-      subject: "Trading App - Email Verification OTP",
-      text: `Your OTP is ${otp}. This OTP will expire in 5 minutes.`,
+    const user = await UserModel.create({
+      name: normalizedName,
+      email: normalizedEmail,
+      password: hashedPassword,
     });
 
     return res.status(201).json({
-      message: "User created successfully. OTP sent to your email.",
+      message: "Account created successfully. Please log in.",
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
-        isVerified: user.isVerified,
       },
     });
   } catch (error) {
     console.error("Signup error:", error);
 
-    return res.status(error instanceof EmailDeliveryError ? 502 : 500).json({
+    return res.status(error.code === 11000 ? 409 : 500).json({
       message:
-        error instanceof EmailDeliveryError
-          ? error.message
+        error.code === 11000
+          ? "User already exists"
           : "Unable to create your account. Please try again.",
-    });
-  }
-});
-
-
-router.post("/verify-otp", async (req, res) => {
-  try {
-    const { email, otp } = req.body;
-
-    if (!email || !otp) {
-      return res.status(400).json({
-        message: "Email and OTP are required",
-      });
-    }
-
-    const normalizedEmail = email.toLowerCase();
-
-    const user = await UserModel.findOne({
-      email: normalizedEmail,
-    });
-
-    if (!user) {
-      return res.status(404).json({
-        message: "User not found",
-      });
-    }
-
-    if (user.isVerified) {
-      return res.status(400).json({
-        message: "User is already verified",
-      });
-    }
-
-    if (!user.otpExpiryAt || user.otpExpiryAt < new Date()) {
-      return res.status(400).json({
-        message: "OTP has expired",
-      });
-    }
-
-    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
-
-    if (otpHash !== user.otpHash) {
-      return res.status(400).json({
-        message: "Invalid OTP",
-      });
-    }
-
-
-    user.isVerified = true;
-
-    user.otpHash = null;
-    user.otpExpiryAt = null;
-
-    await user.save();
-
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
-    });
-
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 60 * 60 * 1000,
-    });
-
-    return res.status(200).json({
-      message: "Email verified and logged in successfully",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-      },
-    });
-  } catch (error) {
-    console.error("OTP verification error:", error);
-
-    return res.status(500).json({
-      message: "Server error",
     });
   }
 });
@@ -221,12 +116,6 @@ router.post("/login", async (req, res) => {
     if (!user) {
       return res.status(401).json({
         message: "Invalid email or password",
-      });
-    }
-
-    if (!user.isVerified) {
-      return res.status(403).json({
-        message: "Please verify your email first",
       });
     }
 
@@ -377,7 +266,6 @@ router.get("/me", authMiddleware, async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        isVerified: user.isVerified,
       },
     });
   } catch (error) {

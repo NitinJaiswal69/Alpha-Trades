@@ -1,11 +1,12 @@
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import AuthCard from "./AuthCard";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,6 +37,11 @@ const Login = () => {
       title="Welcome back"
       subtitle="Sign in to continue to your trading dashboard."
     >
+      {location.state?.message && (
+        <div className="alert alert-success auth-alert" role="status">
+          {location.state.message}
+        </div>
+      )}
       <form onSubmit={handleSubmit} noValidate>
         {error && (
           <div className="alert alert-danger auth-alert" role="alert">

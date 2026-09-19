@@ -30,9 +30,7 @@ const Signup = () => {
         email: formData.email.trim(),
         password: formData.password,
       });
-      navigate("/verify-signup-otp", {
-        state: { email: formData.email.trim() },
-      });
+      navigate("/login", { state: { message: "Account created successfully. Please log in." } });
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
@@ -45,7 +43,7 @@ const Signup = () => {
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Get started with a secure, verified Alpha account."
+      subtitle="Create your Alpha account to get started."
     >
       <form onSubmit={handleSubmit} noValidate>
         {error && (

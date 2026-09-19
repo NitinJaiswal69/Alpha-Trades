@@ -26,8 +26,8 @@ const AuthCard = ({ title, subtitle, children }) => (
             A secure workspace for the decisions that shape your future.
           </p>
           <div className="d-flex align-items-center gap-2 small">
-            <ShieldCheck size={17} className="text-info" /> Protected with email
-            verification
+            <ShieldCheck size={17} className="text-info" /> Protected with
+            secure sign-in
           </div>
         </div>
         <img

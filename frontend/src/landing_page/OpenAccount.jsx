@@ -11,8 +11,8 @@ const OpenAccount = () => (
         Open an Alpha account in minutes.
       </h2>
       <p className="text-white-50 mx-auto mb-4" style={{ maxWidth: "33rem" }}>
-        Create your account, verify your email, and take control of your
-        portfolio from one secure dashboard.
+        Create your account and take control of your portfolio from one secure
+        dashboard.
       </p>
       <Link
         className="btn btn-light auth-submit px-4 d-inline-flex align-items-center gap-2"

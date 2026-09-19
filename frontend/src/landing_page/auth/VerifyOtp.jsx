@@ -5,7 +5,7 @@ import api from "../../api/api";
 import AuthCard from "./AuthCard";
 const dashboardUrl =
   import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5174/";
-const VerifyOtp = ({ login }) => {
+const VerifyLoginOtp = () => {
   const location = useLocation();
   const inputRef = useRef(null);
   const email = location.state?.email || "";
@@ -26,7 +26,7 @@ const VerifyOtp = ({ login }) => {
     setLoading(true);
     setError("");
     try {
-      const response = await api.post(login ? "/auth/verify-login-otp" : "/auth/verify-otp", {
+      const response = await api.post("/auth/verify-login-otp", {
         email,
         otp,
       });
@@ -41,10 +41,9 @@ const VerifyOtp = ({ login }) => {
       setLoading(false);
     }
   };
-  const backPath = login ? "/login" : "/signup";
   return (
     <AuthCard
-      title={login ? "Verify your login" : "Verify your email"}
+      title="Verify your login"
       subtitle={
         email
           ? `We sent a six-digit code to ${email}.`
@@ -94,21 +93,16 @@ const VerifyOtp = ({ login }) => {
               <LoaderCircle className="me-2 spin" size={17} />
               Verifying…
             </>
-          ) : login ? (
-            "Verify & continue"
-          ) : (
-            "Verify email"
-          )}
+          ) : "Verify & continue"}
         </button>
       </form>
       <Link
         className="btn btn-link text-secondary text-decoration-none small mt-3 px-0 d-inline-flex align-items-center gap-1"
-        to={backPath}
+        to="/login"
       >
         <ArrowLeft size={16} /> Back
       </Link>
     </AuthCard>
   );
 };
-export const VerifySignupOtp = () => <VerifyOtp login={false} />;
-export const VerifyLoginOtp = () => <VerifyOtp login />;
+export { VerifyLoginOtp };
