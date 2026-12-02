@@ -47,7 +47,7 @@ const CreateTicket = () => (
             </div>
             <div className="d-flex align-items-center justify-content-between flex-wrap gap-3 mt-4 pt-3 border-top">
               <small className="text-secondary">
-                Never include your password or one-time code.
+                Never include your password in a support request.
               </small>
               <button
                 className="btn btn-primary auth-submit px-4"

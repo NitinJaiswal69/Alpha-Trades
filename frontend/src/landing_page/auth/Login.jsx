@@ -19,15 +19,28 @@ const Login = () => {
     setLoading(true);
     setError("");
     try {
-      const response = await api.post("/auth/login", formData);
+      const response = await api.post("/auth/login", {
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+      const token = response.data?.token;
+
+      if (!token) {
+        throw new Error(
+          "Login completed without a session token. Deploy the latest backend, then try again.",
+        );
+      }
+
       const dashboardUrl = new URL(
         import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5174/",
       );
-      dashboardUrl.hash = new URLSearchParams({ token: response.data.token }).toString();
-      window.location.assign(dashboardUrl.href);
+      dashboardUrl.hash = new URLSearchParams({ token }).toString();
+      window.location.replace(dashboardUrl.href);
     } catch (requestError) {
       setError(
-        requestError.response?.data?.message || "Unable to start login.",
+        requestError.response?.data?.message ||
+          requestError.message ||
+          "Unable to start login.",
       );
     } finally {
       setLoading(false);

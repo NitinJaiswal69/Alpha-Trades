@@ -8,7 +8,7 @@ const benefits = [
   [
     ShieldCheck,
     "Security first",
-    "Two-step verification keeps access to your account in your hands.",
+    "Secure sign-in keeps access to your account in your hands.",
   ],
   [
     ChartNoAxesCombined,
